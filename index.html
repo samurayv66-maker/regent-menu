@@ -4,10 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0B0A09">
+  <meta property="og:title" content="REGENT — Сокровищница Алонни">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://samurayv66-maker.github.io/regent-menu/">
+  <meta property="og:description" content="Алонни прошла сотню земель с копьём и щитом и в каждой брала по камню.">
+  <meta property="og:image" content="https://samurayv66-maker.github.io/regent-menu/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <link rel="icon" href="assets/favicon.png" sizes="48x48" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
   <title>REGENT — Кальянная карта</title>
+  <link rel="preload" as="image" href="assets/img/7.jpg" fetchpriority="high">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
   <style>
     :root {
       color-scheme: dark;
@@ -24,7 +35,8 @@
       --serif: "Cormorant Garamond", Georgia, serif;
       --sans: Manrope, system-ui, sans-serif;
       --wrap: 1100px;
-      --gutter: clamp(20px, 5vw, 64px);
+      --menu-vw: 1vw;
+      --gutter: clamp(20px, calc(5 * var(--menu-vw)), 64px);
       --sticky-height: 116px;
     }
 
@@ -90,15 +102,8 @@
       pointer-events: none;
     }
 
-    .stone-gem, .stone-iris, .stone-layer { position: absolute; inset: 0; }
+    .stone-gem, .stone-layer { position: absolute; inset: 0; }
     .stone-layer { display: block; width: 100%; height: 100%; }
-    .stone-iris { overflow: hidden; }
-    .stone-iridescence {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      background: radial-gradient(ellipse 33% 5% at 50% 50%, #fffc, transparent 94%);
-    }
     .stone.live .stone-gem img { visibility: hidden; }
     .stone-gallery {
       display: grid;
@@ -106,23 +111,12 @@
       gap: 24px 12px;
       max-width: 1440px;
       margin-inline: auto;
-      padding: clamp(12px, 2.5vw, 36px);
+      padding: clamp(12px, calc(2.5 * var(--menu-vw)), 36px);
       --stone-size: 170px;
     }
     .stone-gallery figure { display: grid; justify-items: center; align-content: start; text-align: center; }
 
     @media screen and (prefers-reduced-motion: no-preference) {
-      .mix-card .stone.visible .stone-gem { animation: float var(--stone-period) ease-in-out var(--stone-delay) infinite; }
-      .mix-card .stone.visible .stone-iridescence { animation: shimmer var(--stone-period) ease-in-out var(--stone-delay) infinite; }
-      body:has(.sheet[open]) .site .stone :is(.stone-gem, .stone-iridescence) { animation-play-state: paused; }
-
-      @keyframes float { 50% { transform: translateY(-1.1%); } }
-      @keyframes shimmer {
-        0%, 60%, 100% { transform: translate(-26%, -25%) rotate(-32deg); opacity: 0; }
-        79% { opacity: .19; }
-        96% { transform: translate(23%, 26%) rotate(-32deg); opacity: 0; }
-      }
-
       .sheet[open] { animation: sheet-in 220ms ease-out; }
       @keyframes sheet-in { from { transform: translateY(16px); opacity: .55; } }
     }
@@ -182,7 +176,7 @@
     .section-head { margin-bottom: 25px; }
     .section-head > .diamond-rule { justify-content: flex-start; margin-bottom: 8px; }
     .section-head > .diamond-rule::before { display: none; }
-    .section-head h2 { font-size: clamp(2.75rem, 8vw, 4.8rem); letter-spacing: -.018em; }
+    .section-head h2 { font-size: clamp(2.75rem, calc(8 * var(--menu-vw)), 4.8rem); letter-spacing: -.018em; }
     .section-title-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
     .section-title-row .tier-price { margin-inline-start: auto; }
     .section-kicker { color: var(--pale); margin-top: 8px; font-size: .875rem; }
@@ -201,8 +195,8 @@
       border-bottom: 1px solid var(--line);
     }
 
-    .group-heading h3 { color: var(--pale); font-size: clamp(1.75rem, 5vw, 2.45rem); }
-    .tier-price { color: var(--pale); font: 600 clamp(2rem, 6vw, 2.9rem)/1 var(--serif); white-space: nowrap; }
+    .group-heading h3 { color: var(--pale); font-size: clamp(1.75rem, calc(5 * var(--menu-vw)), 2.45rem); }
+    .tier-price { color: var(--pale); font: 600 clamp(2rem, calc(6 * var(--menu-vw)), 2.9rem)/1 var(--serif); white-space: nowrap; }
     .mix-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 10px; }
 
     .mix-card {
@@ -230,7 +224,7 @@
       overflow-wrap: anywhere;
     }
 
-    .mix-name { font: 600 clamp(1.16rem, 5vw, 1.65rem)/1.04 var(--serif); overflow-wrap: anywhere; }
+    .mix-name { font: 600 clamp(1.16rem, calc(5 * var(--menu-vw)), 1.65rem)/1.04 var(--serif); overflow-wrap: anywhere; }
     .mix-ingredients { max-width: 100%; color: var(--muted); font-size: .6875rem; line-height: 1.45; overflow-wrap: anywhere; }
     .mix-meta { display: flex; justify-content: center; flex-wrap: wrap; align-items: baseline; gap: 2px 7px; margin-top: 3px; }
     .mix-label, .hit { color: var(--pale); font-size: .625rem; line-height: 1.35; }
@@ -240,8 +234,8 @@
 
     .garden-tray {
       --stone-size: 142px;
-      gap: clamp(5px, 1.4vw, 15px);
-      padding: clamp(7px, 2vw, 20px);
+      gap: clamp(5px, calc(1.4 * var(--menu-vw)), 15px);
+      padding: clamp(7px, calc(2 * var(--menu-vw)), 20px);
       border: 1px solid var(--line);
       border-radius: 7px;
       background:
@@ -266,14 +260,14 @@
     .collection-banner .diamond-rule { justify-content: center; }
     .collection-banner .diamond-rule::before { display: block; }
     .amazon-art { display: grid; justify-items: center; --stone-size: 320px; }
-    .amazon-art figcaption { color: var(--stone-ink); font: 600 clamp(1.25rem, 4vw, 1.8rem)/1.1 var(--serif); margin-top: 5px; text-transform: uppercase; letter-spacing: .13em; text-align: center; }
+    .amazon-art figcaption { color: var(--stone-ink); font: 600 clamp(1.25rem, calc(4 * var(--menu-vw)), 1.8rem)/1.1 var(--serif); margin-top: 5px; text-transform: uppercase; letter-spacing: .13em; text-align: center; }
     .edition { margin-bottom: 8px; color: var(--pale); font-size: .75rem; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; }
 
     .story {
       max-width: 36ch;
       margin: 13px auto 0;
       color: var(--pale);
-      font: italic 500 clamp(1.55rem, 4vw, 2.05rem)/1.2 var(--serif);
+      font: italic 500 clamp(1.55rem, calc(4 * var(--menu-vw)), 2.05rem)/1.2 var(--serif);
     }
 
     .features { display: grid; gap: 8px; width: fit-content; margin-inline: auto; }
@@ -322,8 +316,8 @@
       cursor: pointer;
     }
 
-    .sheet-art { display: grid; place-items: center; margin-inline: auto; --stone-size: min(300px, 77vw); }
-    .sheet h2 { font-size: clamp(1.95rem, 8vw, 3rem); margin-top: 5px; }
+    .sheet-art { display: grid; place-items: center; margin-inline: auto; --stone-size: min(300px, calc(77 * var(--menu-vw))); }
+    .sheet h2 { font-size: clamp(1.95rem, calc(8 * var(--menu-vw)), 3rem); margin-top: 5px; }
     .sheet-legend { margin-top: 9px; color: var(--pale); font: italic 600 1.25rem/1.15 var(--serif); }
     .sheet-price { display: block; margin-top: 16px; }
     .ingredients { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 5px 8px; margin-top: 13px; font-size: .8125rem; }
@@ -375,27 +369,37 @@
       font: 600 .67rem/1.45 var(--sans); letter-spacing: .16em; text-transform: uppercase;
     }
     .wordmark { color: var(--pale); }
-    .hero h1 { font-size: clamp(2.8rem, 11vw, 4.9rem); line-height: .88; letter-spacing: -.035em; margin: .35em 0; }
+    .hero h1 { font-size: clamp(2.8rem, calc(11 * var(--menu-vw)), 4.9rem); line-height: .88; letter-spacing: -.035em; margin: .35em 0; }
     .hero h1 span { display: block; }
     .hero h1 span:last-child { color: var(--pale); font-style: italic; }
-    .hero-count { color: #c5b6a1; letter-spacing: .095em; font-size: clamp(.56rem, 2.15vw, .73rem); }
+    .hero-count { color: #c5b6a1; letter-spacing: .095em; font-size: clamp(.56rem, calc(2.15 * var(--menu-vw)), .73rem); }
     .hero-art { position: absolute; inset: clamp(138px, 21%, 180px) 0 6%; }
     .hero-art .stone {
       position: absolute; left: var(--stone-x); top: var(--stone-y); width: var(--stone-width); translate: -50% -50%;
+    }
+    @media screen {
+      .hero-art .stone:not(.painted)::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse, var(--stone-glow), transparent 66%);
+        opacity: .32;
+      }
+      .hero-art .stone:not(.painted) img { visibility: hidden; }
     }
 
     .prologue { position: relative; overflow: hidden; isolation: isolate; }
     .legend-layout {
       position: relative; display: grid; grid-template-columns: .82fr 1.18fr;
-      align-items: center; gap: 16px 10px; padding-block: clamp(38px, 8vw, 104px);
+      align-items: center; gap: 16px 10px; padding-block: clamp(38px, calc(8 * var(--menu-vw)), 104px);
     }
-    .legend-frame { height: clamp(260px, 63vw, 540px); }
+    .legend-frame { height: clamp(260px, calc(63 * var(--menu-vw)), 540px); }
     .legend-photo {
       height: 100%; width: 100%; object-fit: cover; object-position: 46% 23%;
       --photo-mask: radial-gradient(ellipse 48% 47% at 48% 47%, #000 49%, transparent);
     }
-    .legend-copy h2, .atlas h2 { font-size: clamp(2.6rem, 8vw, 5.6rem); letter-spacing: -.04em; }
-    .legend-copy p { max-width: 28ch; margin-top: .7em; color: #daceb8; font: italic 500 clamp(1.17rem, 3.5vw, 2rem)/1.21 var(--serif); }
+    .legend-copy h2, .atlas h2 { font-size: clamp(2.6rem, calc(8 * var(--menu-vw)), 5.6rem); letter-spacing: -.04em; }
+    .legend-copy p { max-width: 28ch; margin-top: .7em; color: #daceb8; font: italic 500 clamp(1.17rem, calc(3.5 * var(--menu-vw)), 2rem)/1.21 var(--serif); }
     .legend-steps {
       grid-column: 1 / -1; display: flex; align-items: flex-start; justify-content: center; gap: 12px;
       padding-top: 16px; border-top: 1px solid color-mix(in srgb, var(--steel) 22%, transparent);
@@ -404,7 +408,7 @@
     .legend-steps li + li::before { content: "→"; position: absolute; left: -10px; top: 8px; color: var(--patina); }
     .legend-steps .mark { display: block; width: 28px; height: 28px; margin: 0 auto 8px; }
 
-    .atlas { padding: clamp(46px, 8vw, 110px) 0; background: radial-gradient(ellipse at 60% 55%, #14201c 0%, var(--bg) 65%); }
+    .atlas { padding: clamp(46px, calc(8 * var(--menu-vw)), 110px) 0; background: radial-gradient(ellipse at 60% 55%, #14201c 0%, var(--bg) 65%); }
     .atlas-heading { margin-bottom: 23px; }
     .atlas-heading p { max-width: 29ch; margin-top: 12px; color: #beb7a9; font-size: .9rem; }
     .chart { position: relative; isolation: isolate; width: min(calc(100% - 12px), 680px); margin-inline: auto; aspect-ratio: 360 / 468; }
@@ -429,30 +433,30 @@
     }
 
     .chip[aria-pressed="true"] { color: #07130f; background: var(--patina); border-color: var(--patina); }
-    .menu-section { padding-block: 0 clamp(52px, 8vw, 112px); }
+    .menu-section { padding-block: 0 clamp(52px, calc(8 * var(--menu-vw)), 112px); }
     .chapter-head {
       min-height: clamp(270px, 53svh, 560px); position: relative; isolation: isolate; display: grid;
-      align-content: center; grid-template-columns: auto 1fr; align-items: start; gap: clamp(12px, 4vw, 54px);
-      margin-bottom: clamp(32px, 6vw, 76px); border-bottom: 1px solid var(--line);
+      align-content: center; grid-template-columns: auto 1fr; align-items: start; gap: clamp(12px, calc(4 * var(--menu-vw)), 54px);
+      margin-bottom: clamp(32px, calc(6 * var(--menu-vw)), 76px); border-bottom: 1px solid var(--line);
     }
     .chapter-photo {
       position: absolute; z-index: -1; top: 0; right: 0; height: 100%; width: 78%; object-fit: cover; object-position: center 40%;
       opacity: .28; --photo-mask: radial-gradient(ellipse 43% 48% at 57% 48%, #000 43%, transparent);
     }
-    .chapter-number { color: var(--gold); font: 500 clamp(3.5rem, 13vw, 9rem)/.82 var(--serif); letter-spacing: -.08em; }
+    .chapter-number { color: var(--gold); font: 500 clamp(3.5rem, calc(13 * var(--menu-vw)), 9rem)/.82 var(--serif); letter-spacing: -.08em; }
     .chapter-copy { align-self: center; padding-block: 4px; }
-    .chapter-copy h2 { font-size: clamp(2.2rem, 7vw, 5.4rem); }
+    .chapter-copy h2 { font-size: clamp(2.2rem, calc(7 * var(--menu-vw)), 5.4rem); }
     .chapter-copy .section-title-row { display: block; }
-    .chapter-copy .tier-price { display: block; font-size: clamp(1.6rem, 4vw, 2.35rem); margin: .33em 0; }
+    .chapter-copy .tier-price { display: block; font-size: clamp(1.6rem, calc(4 * var(--menu-vw)), 2.35rem); margin: .33em 0; }
     .chapter-copy .section-kicker { color: #d9cbb1; }
     .chapter-copy .engraved-rule { margin-top: 13px; }
     .tier-plaque {
       display: grid; grid-template-columns: 1fr auto; gap: 9px 12px; align-items: baseline;
-      padding: clamp(14px, 2vw, 27px); margin-bottom: 19px; border: 1px solid var(--bronze);
+      padding: clamp(14px, calc(2 * var(--menu-vw)), 27px); margin-bottom: 19px; border: 1px solid var(--bronze);
       background: linear-gradient(125deg, #251c13, #14110e 70%);
     }
-    .tier-plaque h3 { grid-column: 1; font-size: clamp(1.75rem, 5vw, 2.25rem); }
-    .tier-plaque .tier-price { grid-area: 2 / 2; font-size: clamp(1.65rem, 5.5vw, 2.4rem); }
+    .tier-plaque h3 { grid-column: 1; font-size: clamp(1.75rem, calc(5 * var(--menu-vw)), 2.25rem); }
+    .tier-plaque .tier-price { grid-area: 2 / 2; font-size: clamp(1.65rem, calc(5.5 * var(--menu-vw)), 2.4rem); }
     .tier-level { color: var(--gold); }
     .tier-plaque p { grid-column: 1 / -1; color: #bcaf9c; font-size: .78rem; }
     .strength { display: inline-grid; grid-template-columns: auto auto; align-items: center; gap: 8px; width: max-content; color: var(--pale); }
@@ -464,16 +468,16 @@
     .sheet-land { margin-top: 7px; font-size: .84rem; color: #8ecabe; }
     .sheet .strength { margin-top: 14px; }
     .garden-tray { grid-template-columns: repeat(3, minmax(0,1fr)); }
-    .garden-tray .mix-name { font-size: clamp(1rem, 3.5vw, 1.65rem); }
+    .garden-tray .mix-name { font-size: clamp(1rem, calc(3.5 * var(--menu-vw)), 1.65rem); }
     .garden-tray .mix-card { padding-inline: 3px; }
-    .collection-banner { position: relative; isolation: isolate; padding-top: clamp(48px, 9vw, 125px); }
-    .profile-frame { height: clamp(290px, 78vw, 570px); }
+    .collection-banner { position: relative; isolation: isolate; padding-top: clamp(48px, calc(9 * var(--menu-vw)), 125px); }
+    .profile-frame { height: clamp(290px, calc(78 * var(--menu-vw)), 570px); }
     .profile-photo {
       --photo-mask: linear-gradient(to right, transparent, #000 12% 72%, transparent 99%),
                     linear-gradient(to bottom, transparent, #000 11% 88%, transparent);
     }
     .amazon-art { margin-block: 15px 24px; }
-    .amazon-art figcaption { font-size: clamp(.95rem, 3vw, 1.35rem); }
+    .amazon-art figcaption { font-size: clamp(.95rem, calc(3 * var(--menu-vw)), 1.35rem); }
     .medallion { display: grid; place-items: center; width: min(78%, 245px); aspect-ratio: 1; isolation: isolate; }
     .medallion > * { grid-area: 1 / 1; }
     .plate-photo { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; opacity: .75; --photo-mask: radial-gradient(circle closest-side, #000 80%, transparent); }
@@ -481,71 +485,76 @@
     .amazon-finish .engraved-rule { justify-content: center; margin-bottom: 15px; }
     .amazon-finish .engraved-rule::before { width: 83px; transform: rotate(180deg); background: linear-gradient(90deg, var(--bronze), transparent); }
 
-    @media (max-width: 420px) {
-      .section-links { gap: 16px; }
-      .section-links a { font-size: .75rem; }
-    }
+    @media screen {
+      :root {
+        --menu-vw: min(1vw, 4.8px);
+        --gutter: clamp(20px, 5vw, 24px);
+        --sticky-height: 139px;
+        touch-action: manipulation;
+      }
 
-    @media screen and (min-width: 700px) {
-      .hero { background: radial-gradient(ellipse at 70% 52%, #3c2717 0%, #1b1510 25%, var(--bg) 56%); }
-      .hero-layout { grid-template-columns: 1fr 1fr; align-items: center; height: 91svh; min-height: 530px; max-height: 930px; text-align: left; }
-      .hero-copy { align-self: center; padding: 0; }
-      .hero-brand { justify-content: flex-start; }
-      .hero-brand::after { display: none; }
-      .hero h1 { font-size: clamp(3.1rem, 6.1vw, 6.5rem); margin-block: .35em; }
-      .hero-count, .wordmark { font-size: .73rem; }
-      .hero-art { position: relative; inset: auto; align-self: center; height: 85%; width: 100%; }
-      .legend-layout { grid-template-columns: 1fr 1fr; gap: 0 clamp(25px, 6vw, 80px); }
-      .legend-frame { grid-area: 1 / 1 / 3; height: min(53vw, 540px); }
-      .legend-photo { width: auto; height: auto; max-height: 100%; }
-      .legend-copy { align-self: end; }
-      .legend-steps { grid-column: 2; align-self: start; margin-top: 25px; }
-      .atlas { display: grid; grid-template-columns: minmax(200px, .65fr) minmax(0, 1.35fr); align-items: center; gap: 4vw; padding-inline: max(var(--gutter), calc((100% - var(--wrap)) / 2)); }
-      .atlas-heading { width: auto; margin: 0; }
-      .chart { width: 100%; }
-      .tier { display: grid; grid-template-columns: minmax(175px, .74fr) minmax(0, 2.55fr); align-items: center; gap: clamp(14px, 3vw, 50px); }
-      .tier-plaque { display: flex; flex-direction: column; margin: 0; }
-      .tier .mix-grid { gap: 6px; }
-      .collection-banner { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto auto; text-align: left; }
-      .profile-frame { grid-area: 1 / 1 / 3; height: clamp(480px, 48vw, 700px); }
-      .collection-banner .section-head { align-self: end; }
-      .amazon-art { grid-column: 2; justify-items: start; align-self: start; margin: 0; }
-      .amazon-art figcaption { margin-top: 12px; }
-      .rail { padding-inline: max(var(--gutter), calc((100% - var(--wrap)) / 2)); }
-      .section-links { gap: 30px; }
-      .mix-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; --stone-size: 170px; }
-      .mix-card { padding-inline: 8px; }
-      .mix-ingredients { font-size: .75rem; }
-      .stone-name { font-size: .6875rem; }
+      .site { max-width: 480px; margin-inline: auto; }
+      body.sheet-open { overflow: hidden; }
+      .rail { overflow-x: auto; overflow-y: hidden; }
+      .rail, button, a, .sheet { touch-action: manipulation; }
+      .section-links { gap: 12px; }
+      .section-links a { display: flex; align-items: center; justify-content: center; padding-inline: 4px; }
+      .section-links a, .chip, .mix-card, .sheet-close { min-width: 44px; min-height: 44px; }
 
-      .garden-tray { grid-template-columns: repeat(3, minmax(0, 1fr)); --stone-size: 184px; }
-      .collection-banner { gap: 22px; }
-      .collection-banner .diamond-rule { justify-content: flex-start; }
-      .collection-banner .diamond-rule::before { display: none; }
-      .story { margin-inline: 0; }
-      .amazon-art { --stone-size: 380px; }
-      .sheet { inset: 0; margin: auto; width: min(560px, calc(100% - 56px)); border-radius: 12px; }
-      .sheet-inner { padding: 26px 34px 24px; }
-      .sheet-grip { display: none; }
+      .section-links a, .chip, .section-kicker, .section-note, .section-text,
+      .feature, .atlas-heading p, .tier-plaque p, .sheet-land, .ingredients { font-size: .9375rem; }
+      .stone-name, .mix-ingredients, .mix-label, .hit, .edition, .wordmark,
+      .hero-count, .legend-steps li, .tier-level, .strength-label { font-size: .8125rem; }
+      .hero-count { letter-spacing: .045em; }
+      .chapter-copy :is(.section-note, .section-text) { color: #cdc1af; }
+      .garden-tray .mix-name { font-size: clamp(1.0625rem, 4vw, 1.2rem); }
+
+      .hero-layout { grid-template-rows: auto minmax(0, 1fr); height: 94vh; height: 94svh; }
+      .hero-copy { padding-top: 26px; padding-top: clamp(26px, 5svh, 58px); }
+      .hero-art { position: relative; inset: auto; margin: 12px 0 6%; }
+      .hero-art .stone { translate: none; transform: translate(-50%, -50%); }
+      .chart { width: calc(100% - 12px); }
+      .land-labels, .heart-label { font-size: 13.5px; }
+      .map-pin { translate: none; transform: translate(-50%, -50%); }
+      .map-pin::before {
+        content: ""; position: absolute; top: 50%; left: 50%;
+        width: 44px; height: 44px; transform: translate(-50%, -50%);
+      }
+      .chapter-head { min-height: 270px; min-height: clamp(270px, 53svh, 560px); }
+
+      .sheet { width: 100%; max-width: 480px; margin-inline: auto; }
+      .sheet:not([open]) { display: none; }
+      .sheet-fallback { z-index: 4; overflow: auto; }
+      .sheet-shade { position: fixed; inset: 0; z-index: 3; background: rgb(0 0 0 / 75%); }
     }
 
     @page { size: A4 portrait; margin: 0; }
+    @page regent-bleed { size: 216mm 303mm; margin: 0; }
 
     @media print {
       *, *::before, *::after { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
       html, body, .site { background: var(--bg); }
-      html { font-size: 10pt; scroll-behavior: auto; }
+      html { font-size: 10pt; scroll-behavior: auto; --print-bleed: 0mm; --page-slack: 1mm; }
+      html[data-print="bleed"] { --print-bleed: 3mm; }
+      html[data-print="bleed"], html[data-print="bleed"] .print-page { page: regent-bleed; }
       body:has(dialog[open]) { overflow: visible; }
       .wrap { width: auto; margin: 0; }
       .sticky, .atlas, .footer, .sheet { display: none !important; }
       .stone.live .stone-gem img { visibility: visible; }
-      .stone canvas { display: none; }
+      .stone canvas:not(.stone-print), .stone:has(.stone-print) .stone-gem img { display: none; }
       .print-page, .print-page[hidden] {
         position: relative; display: flex !important; flex-direction: column; justify-content: center;
-        min-height: 296mm; padding: 11mm 13mm; border: 0; break-after: page; background: var(--bg);
+        /* Leave room for Chromium’s rounding of the physical page size. */
+        min-height: calc(297mm + 2 * var(--print-bleed) - var(--page-slack));
+        padding: calc(12mm + var(--print-bleed)) calc(13mm + var(--print-bleed));
+        border: 0; break-after: page; background: var(--bg);
       }
-      .print-page::before { content: ""; position: absolute; inset: 6mm; border: 1px solid var(--bronze); pointer-events: none; }
-      .amazon.print-page { break-after: auto; padding-bottom: 24mm; }
+      .print-page::before {
+        content: ""; position: absolute; inset: calc(8mm + var(--print-bleed));
+        inset-block-end: calc(8mm + var(--print-bleed) - var(--page-slack));
+        border: 1px solid var(--bronze); pointer-events: none;
+      }
+      .amazon.print-page { break-after: auto; padding-bottom: calc(24mm + var(--print-bleed)); }
       main [hidden]:is(.mix-group, .mix-item) { display: block !important; }
       #guest .tier[hidden] { display: grid !important; }
       .photo, .plate-photo { mix-blend-mode: normal; }
@@ -584,6 +593,7 @@
       .tier-plaque .tier-price { font-size: 18pt; }
       .tier-plaque p { font-size: 8pt; }
       .tier-plaque .strength { display: grid; gap: 1mm; grid-template-columns: auto; }
+      .tier-level, .strength-label { font-size: 7pt; }
       .bars i { width: 5mm; }
       .group-heading { padding-bottom: 1mm; margin-bottom: 1mm; break-after: avoid; }
       .group-heading h3 { font-size: 16pt; }
@@ -596,8 +606,10 @@
       .stone-name { font-size: 7pt; }
       .mix-name { font-size: 11pt; }
       .mix-ingredients, .mix-label, .hit { font-size: 7.5pt; }
+      .garden .chapter-head { min-height: 60mm; }
+      .garden .chapter-photo { width: 60%; }
       .garden-tray { gap: 2mm; padding: 3mm; }
-      .garden-tray .mix-card { --stone-size: 40mm; padding: 2mm; }
+      .garden-tray .mix-card { --stone-size: 56mm; min-height: 72mm; padding: 2mm 1mm; }
       .garden-tray .mix-name { font-size: 12pt; }
       .serving { margin-top: 4mm; font-size: 9pt; }
 
@@ -613,7 +625,7 @@
       .feature svg { flex-basis: 6mm; width: 6mm; height: 6mm; }
       .amazon-finish { margin-top: 5mm; }
       .print-only { display: block; }
-      .print-service { position: absolute; inset: auto 13mm 11mm; border-top: 1px solid var(--line); padding-top: 3mm; text-align: center; color: var(--muted); font-size: 8.6pt; }
+      .print-service { position: absolute; inset: auto calc(13mm + var(--print-bleed)) calc(12mm + var(--print-bleed)); border-top: 1px solid var(--line); padding-top: 3mm; text-align: center; color: var(--muted); font-size: 8.6pt; }
     }
   </style>
 </head>
@@ -1203,7 +1215,7 @@
       gl_FragColor = over(base,color,coverage*opacity);
     }
   </script>
-  <script>
+  <script type="text/plain" id="menu-code">
     const ingredientColors = {
       "дыня": "#F5B971",
       "кофе": "#A8714A",
@@ -1369,7 +1381,7 @@
       const points = [];
       path.moveTo(...roundPoint(vertices[0]));
       for (let i = 0; i < vertices.length; i++) {
-        const before = vertices.at(i - 1);
+        const before = vertices[(i + vertices.length - 1) % vertices.length];
         const from = vertices[i];
         const to = vertices[(i + 1) % vertices.length];
         const after = vertices[(i + 2) % vertices.length];
@@ -1378,7 +1390,7 @@
         const start = roundPoint(from);
         const end = roundPoint(to);
         path.bezierCurveTo(...first, ...second, ...end);
-        // Both the radial profile and the CSS reflection follow this exact Bézier outline.
+        // Sample the same Bézier outline for the WebGL radial profile.
         for (let step = 0; step < 8; step++) {
           const t = step / 8;
           const s = 1 - t;
@@ -1395,8 +1407,7 @@
       const x = Math.min(...xs);
       const y = Math.min(...ys);
       const bounds = [x, y, Math.max(...xs) - x, Math.max(...ys) - y];
-      const clip = "polygon(" + points.map(point => point.map(v => (v / stoneView * 100).toFixed(3) + "%").join(" ")).join(",") + ")";
-      return { path, clip, points, bounds, footX, footY };
+      return { path, points, bounds, footX, footY };
     }
 
     function stoneCanvas(cssSize) {
@@ -1550,7 +1561,6 @@
       return body.canvas;
     }
 
-    const params = new URLSearchParams(location.search);
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const models = new Map();
     const largeStone = 640;
@@ -1697,8 +1707,7 @@
       return pixels;
     }
 
-    const opalCanvas = document.createElement("canvas");
-    opalCanvas.className = "stone-layer";
+    let opalCanvas;
 
     function createOpalRenderer(canvas) {
       const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true,
@@ -1780,12 +1789,17 @@
       };
     }
 
-    let drawOpal = null;
-    if (!params.has("nowebgl")) {
-      try { drawOpal = createOpalRenderer(opalCanvas); }
-      catch (error) { console.warn("WebGL опалов недоступен.",error); }
+    let drawOpal = null, rendererInitialized = false;
+    function initRenderer() {
+      rendererInitialized = true;
+      opalCanvas = document.createElement("canvas");
+      opalCanvas.className = "stone-layer";
+      if (!params.has("nowebgl")) {
+        try { drawOpal = createOpalRenderer(opalCanvas); }
+        catch (error) { console.warn("WebGL опалов недоступен.",error); }
+      }
+      document.documentElement.dataset.stoneRenderer = drawOpal ? "webgl" : "canvas2d";
     }
-    document.documentElement.dataset.stoneRenderer = drawOpal ? "webgl" : "canvas2d";
     function useFallback() {
       drawOpal = null;
       document.documentElement.dataset.stoneRenderer = "canvas2d";
@@ -1796,8 +1810,10 @@
     const queue = [];
     let processing = false;
     let pendingImages = 0;
+    let slowSnapshots = 0;
     const stoneModels = new WeakMap();
-    const inView = new WeakSet();
+    const loadSnapshots = new WeakMap();
+    let snapshotsCanStart = params.has("gallery") || printMedia.matches;
     function priority(job) {
       let rank = 0;
       for (const stone of job.targets) {
@@ -1810,20 +1826,29 @@
       }
       return rank;
     }
+    function renderStone(model, pixels) {
+      if (!rendererInitialized) initRenderer();
+      if (drawOpal) {
+        try { return drawOpal(model,pixels,0,0); }
+        catch { useFallback(); }
+      }
+      return fallbackCanvas(model,pixels);
+    }
     async function renderNext() {
       for (const job of queue) job.rank = priority(job);
       queue.sort((a,b) => b.rank-a.rank);
       const job = queue.shift();
       try {
-        let canvas;
-        if (drawOpal) {
-          try { canvas = drawOpal(job.model,job.pixels,0,0); }
-          catch { useFallback(); }
-        }
-        canvas ??= fallbackCanvas(job.model,job.pixels);
+        const start = performance.now();
+        const canvas = renderStone(job.model,job.pixels);
         // toBlob snapshots the current buffer synchronously. Restore the live
         // view in the same paint cycle while the PNG is being encoded.
         const encoded = new Promise(resolve => canvas.toBlob(resolve));
+        if (drawOpal && job.pixels === tileStone && !params.has("gallery") && !printMedia.matches) {
+          // Readback includes the WebGL draw. Ignore one-off stalls during warm-up.
+          slowSnapshots = performance.now() - start > 150 ? slowSnapshots + 1 : 0;
+          if (slowSnapshots >= 3) useFallback();
+        }
         if (opalCanvas.isConnected) paintLive(performance.now());
         const blob = await encoded;
         job.resolve(blob ? URL.createObjectURL(blob) : fallbackCanvas(job.model,job.pixels).toDataURL());
@@ -1837,21 +1862,29 @@
       }
     }
     function scheduleSnapshot() {
-      if (processing || !queue.length) return;
+      if (!snapshotsCanStart || processing || !queue.length) return;
       processing = true;
-      if (window.requestIdleCallback) window.requestIdleCallback(renderNext, { timeout: 100 });
-      else requestAnimationFrame(renderNext);
+      const step = rendererInitialized ? renderNext : () => {
+        initRenderer();
+        processing = false;
+        scheduleSnapshot();
+      };
+      if (window.requestIdleCallback) window.requestIdleCallback(step, { timeout: 100 });
+      else requestAnimationFrame(() => setTimeout(step, 0));
     }
     function makeStone(name, ingredients, pixels = tileStone) {
       const model = stoneModel(name,ingredients);
       const stone = document.createElement("span");
       stone.className = "stone";
       stone.setAttribute("aria-hidden","true");
-      stone.style.setProperty("--stone-period",model.period+"s");
-      stone.style.setProperty("--stone-delay",model.delay+"s");
-      stone.innerHTML = '<span class="stone-gem"><img class="stone-layer" alt=""><span class="stone-iris"><i class="stone-iridescence"></i></span></span>';
-      stone.querySelector(".stone-iris").style.clipPath = model.outline.clip;
+      stone.innerHTML = '<span class="stone-gem"><img class="stone-layer" alt=""></span>';
       stoneModels.set(stone,model);
+      loadSnapshots.set(stone, () => loadSnapshot(stone,model,pixels));
+      return stone;
+    }
+    function loadSnapshot(stone, model, pixels) {
+      loadSnapshots.delete(stone);
+      const name = model.name;
       const key = name+"/"+pixels;
       let job = snapshots.get(key);
       if (!job) {
@@ -1878,7 +1911,6 @@
         syncLive();
       }).catch(error => console.error("Ошибка отрисовки камня",name,error));
       scheduleSnapshot();
-      return stone;
     }
 
     let coverGem = null, liveStone = null, liveFrame = 0, lastFrame = 0, livePixels = 0;
@@ -1897,10 +1929,9 @@
       if (now-lastFrame >= 50) paintLive(now);
     }
     function syncLive() {
-      const dialog = document.querySelector(".sheet[open]");
-      const target = dialog ? dialog.querySelector(".stone") : coverGem;
+      const target = document.querySelector(".sheet[open] .stone.painted");
       const next = drawOpal && !motion.matches && !document.hidden && !printing &&
-        target?.classList.contains("painted") && inView.has(target) ? target : null;
+        target ? target : null;
       if (next === liveStone) return;
       cancelAnimationFrame(liveFrame);
       liveStone?.classList.remove("live");
@@ -1913,15 +1944,36 @@
     }
     const stoneObserver = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
       for (const {target,isIntersecting} of entries) {
-        target.classList.toggle("visible",isIntersecting);
-        if (isIntersecting) inView.add(target); else inView.delete(target);
+        if (!isIntersecting) continue;
+        stoneObserver.unobserve(target);
+        loadSnapshots.get(target)?.();
       }
-      syncLive();
-    }) : null;
-    motion.addEventListener("change",syncLive);
+    }, {rootMargin: "240px 0px"}) : null;
+    if (motion.addEventListener) motion.addEventListener("change",syncLive);
+    else motion.addListener(syncLive);
     document.addEventListener("visibilitychange",syncLive);
-    window.addEventListener("beforeprint",() => { printing = true; syncLive(); });
-    window.addEventListener("afterprint",() => { printing = false; syncLive(); });
+    function preparePrint() {
+      if (printing) return;
+      printing = true;
+      syncLive();
+      // The print dialog cannot wait for asynchronous image decoding.
+      const printPixels = 704;
+      const printed = new Map();
+      for (const stone of document.querySelectorAll(".print-page .stone")) {
+        const model = stoneModels.get(stone);
+        const canvas = document.createElement("canvas");
+        canvas.className = "stone-layer stone-print print-only";
+        canvas.width = canvas.height = printPixels;
+        canvas.getContext("2d").drawImage(printed.get(model) ?? renderStone(model,printPixels),0,0);
+        if (!printed.has(model)) printed.set(model,canvas);
+        stone.firstElementChild.append(canvas);
+      }
+    }
+    window.addEventListener("afterprint",() => {
+      document.querySelectorAll(".stone-print").forEach(canvas => canvas.remove());
+      printing = false;
+      syncLive();
+    });
 
     function ingredientsList(ingredients) {
       return `<span class="ingredients">${ingredients.map(name =>
@@ -2084,6 +2136,8 @@
       document.querySelector("#garden-mixes").append(...mixes.filter(mix => mix.isGarden).map(createCard));
 
       const coverArt = document.querySelector(".hero-art");
+      // The widest screen stone is under 75 CSS px, even in the centered desktop menu.
+      const coverPixels = printMedia.matches ? largeStone : 320;
       const coverStones = [
         ["Дыня · Мята", 24, 86, 10],
         ["Ягодный аметист", 35, 91, 12],
@@ -2095,7 +2149,9 @@
       ];
       coverStones.forEach(([name, x, y, width]) => {
         const mix = mixes.find(mix => mix.name === name || mix.stoneName === name);
-        const stone = makeStone(mix.name, mix.ingredients, largeStone);
+        const stone = makeStone(mix.name, mix.ingredients, coverPixels);
+        const model = stoneModels.get(stone);
+        stone.style.setProperty("--stone-glow", model.material?.body[1] ?? model.colors[0]);
         stone.style.setProperty("--stone-x", x + "%");
         stone.style.setProperty("--stone-y", y + "%");
         stone.style.setProperty("--stone-width", width + "%");
@@ -2108,6 +2164,7 @@
 
       const chart = document.querySelector(".chart");
       const heart = chart.querySelector(".heart-pin");
+      const pins = [heart];
       for (const mix of mixes) {
         const pin = document.createElement("button");
         pin.type = "button";
@@ -2120,11 +2177,35 @@
         pin.append(makeStone(mix.name, mix.ingredients));
         pin.addEventListener("click", () => openMix(mix, pin));
         chart.insertBefore(pin, heart);
+        pins.push(pin);
       }
       heart.append(makeStone("Сердце амазонки", null, largeStone));
       heart.addEventListener("click", () => {
         if (document.querySelector("#amazon").hidden) filterBy("Все");
       });
+      chart.addEventListener("click", event => {
+        const hit = event.target.closest(".map-pin");
+        if (!hit || !event.detail) return;
+        // Enlarged touch areas overlap. Honor the closest visible stone.
+        let nearest = hit;
+        let minDistance = Infinity;
+        for (const pin of pins) {
+          const bounds = pin.getBoundingClientRect();
+          const dx = event.clientX - (bounds.left + bounds.width / 2);
+          const dy = event.clientY - (bounds.top + bounds.height / 2);
+          const distance = dx * dx + dy * dy;
+          if (Math.abs(dx) <= Math.max(22, bounds.width / 2) &&
+              Math.abs(dy) <= Math.max(22, bounds.height / 2) && distance < minDistance) {
+            nearest = pin;
+            minDistance = distance;
+          }
+        }
+        if (nearest !== hit) {
+          event.stopPropagation();
+          event.preventDefault();
+          nearest.click();
+        }
+      }, true);
 
       const sheet = document.querySelector(".sheet");
       const sheetArt = sheet.querySelector(".sheet-art");
@@ -2133,10 +2214,25 @@
       const sheetContent = sheet.querySelector(".sheet-content");
       const sheetClose = sheet.querySelector(".sheet-close");
       const grip = sheet.querySelector(".sheet-grip");
+      const site = document.querySelector(".site");
+      const nativeDialog = typeof sheet.showModal === "function";
+      const shade = nativeDialog ? null : document.createElement("div");
       let opener = null;
+      let previousOpener = null;
+      if (shade) {
+        shade.className = "sheet-shade";
+        shade.hidden = true;
+        shade.addEventListener("click", dismissSheet);
+        sheet.before(shade);
+        sheet.classList.add("sheet-fallback");
+        sheet.setAttribute("role", "dialog");
+        sheet.setAttribute("aria-modal", "true");
+      }
 
-      function openMix(mix, button) {
+      function openMix(mix, button, fromHistory = false) {
+        if (opener || (history.state?.regentSheet && !fromHistory)) return;
         opener = button;
+        previousOpener = button;
         const stone = makeStone(mix.name, mix.ingredients, largeStone);
         const preview = button.querySelector(".stone img").currentSrc;
         if (preview) stone.querySelector("img").src = preview;
@@ -2151,27 +2247,64 @@
           ${ingredientsList(mix.ingredients)}
           ${mix.tier ? strengthBars(mix.tier.strength) : mix.isGarden ? "" : '<p class="section-note">Крепость подберёт мастер.</p>'}
           <p class="tier-price sheet-price">${price}</p>`;
-        sheet.showModal();
+        document.body.classList.add("sheet-open");
+        if (nativeDialog) {
+          sheet.showModal();
+        } else {
+          sheet.setAttribute("open", "");
+          shade.hidden = false;
+          sheetClose.focus({ preventScroll: true });
+          site.setAttribute("aria-hidden", "true");
+          site.inert = true;
+        }
         sheet.scrollTop = 0;
-        stoneObserver?.observe(stone);
-        syncLive();
+        if (!fromHistory) history.pushState({ regentSheet: mix.stoneName }, "");
+        loadSnapshots.get(stone)();
       }
 
-      sheetClose.addEventListener("click", () => sheet.close());
+      function dismissSheet() {
+        if (!sheet.hasAttribute("open")) return;
+        if (nativeDialog) {
+          sheet.close();
+        } else {
+          sheet.removeAttribute("open");
+          shade.hidden = true;
+          site.removeAttribute("aria-hidden");
+          site.inert = false;
+          finishClosing();
+        }
+      }
+
+      function finishClosing() {
+        document.body.classList.remove("sheet-open");
+        sheetArt.replaceChildren();
+        syncLive();
+        opener?.focus({ preventScroll: true });
+        opener = null;
+        if (history.state?.regentSheet) history.back();
+      }
+
+      function restoreSheet(state) {
+        if (!state?.regentSheet) {
+          dismissSheet();
+          return;
+        }
+        const mix = mixes.find(item => item.stoneName === state.regentSheet);
+        if (mix) openMix(mix, previousOpener ?? mix.element.querySelector("button"), true);
+      }
+
+      window.addEventListener("popstate", event => restoreSheet(event.state));
+      sheet.addEventListener("close", finishClosing);
+      sheetClose.addEventListener("click", dismissSheet);
+      if (!nativeDialog) document.addEventListener("keydown", event => {
+        if (event.key === "Escape") dismissSheet();
+      });
       let startedOnBackdrop = false;
       sheet.addEventListener("pointerdown", event => {
         startedOnBackdrop = event.target === sheet;
       });
       sheet.addEventListener("click", event => {
-        if (startedOnBackdrop && event.target === sheet) sheet.close();
-      });
-      sheet.addEventListener("close", () => {
-        const stone = sheetArt.firstElementChild;
-        if (stone) stoneObserver?.unobserve(stone);
-        sheetArt.replaceChildren();
-        syncLive();
-        opener?.focus({ preventScroll: true });
-        opener = null;
+        if (startedOnBackdrop && event.target === sheet) dismissSheet();
       });
 
       let gripStart = null;
@@ -2180,7 +2313,7 @@
         grip.setPointerCapture(event.pointerId);
       });
       grip.addEventListener("pointerup", event => {
-        if (gripStart !== null && event.clientY - gripStart >= 55) sheet.close();
+        if (gripStart !== null && event.clientY - gripStart >= 55) dismissSheet();
         gripStart = null;
       });
       grip.addEventListener("pointercancel", () => { gripStart = null; });
@@ -2198,7 +2331,7 @@
         const touch = event.changedTouches[0];
         if (swipeStart && touch && sheet.scrollTop === 0 &&
             touch.clientY - swipeStart.y >= 65 && Math.abs(touch.clientX - swipeStart.x) < 55) {
-          sheet.close();
+          dismissSheet();
         }
         swipeStart = null;
       }, { passive: true });
@@ -2242,11 +2375,70 @@
       }
 
       filterBy("Все");
+      restoreSheet(history.state);
     }
 
-    if (params.has("gallery")) initGallery();
-    else initMenu();
-    document.querySelectorAll(".stone").forEach(stone => stoneObserver?.observe(stone));
+    function initPage() {
+      if (params.has("gallery")) initGallery();
+      else initMenu();
+      document.querySelectorAll(".stone").forEach(stone => {
+        if (stoneObserver && !params.has("gallery") && !printMedia.matches && !stone.closest(".hero-art")) {
+          stoneObserver.observe(stone);
+        } else {
+          loadSnapshots.get(stone)?.();
+        }
+      });
+    }
+    function startSnapshots() {
+      snapshotsCanStart = true;
+      scheduleSnapshot();
+    }
+    initPage();
+  </script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const printMedia = matchMedia("print");
+    if (params.get("print") === "bleed") document.documentElement.dataset.print = "bleed";
+
+    function startMenu() {
+      const source = document.querySelector("#menu-code");
+      if (!source) return;
+      const script = document.createElement("script");
+      script.textContent = source.textContent;
+      source.replaceWith(script);
+    }
+
+    window.addEventListener("beforeprint", () => {
+      startMenu();
+      preparePrint();
+    });
+
+    if (params.has("gallery") || printMedia.matches) {
+      startMenu();
+    } else {
+      const firstPaint = new Promise(resolve => {
+        if (!window.PerformanceObserver?.supportedEntryTypes?.includes("paint")) {
+          resolve();
+          return;
+        }
+        const observer = new PerformanceObserver(list => {
+          if (!list.getEntriesByName("first-contentful-paint").length) return;
+          observer.disconnect();
+          resolve();
+        });
+        observer.observe({type: "paint", buffered: true});
+      });
+      const afterTwoFrames = () => new Promise(resolve => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+      });
+      firstPaint.then(afterTwoFrames).then(() => setTimeout(startMenu, 0));
+      // Give the eagerly loaded cover photo a paint before starting the renderer.
+      const coverReady = document.querySelector(".cover-photo").decode().catch(() => {});
+      Promise.all([firstPaint, coverReady]).then(afterTwoFrames).then(() => setTimeout(() => {
+        startMenu();
+        startSnapshots();
+      }, 0));
+    }
   </script>
 </body>
 </html>
