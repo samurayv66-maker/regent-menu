@@ -1,0 +1,2252 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B0A09">
+  <title>REGENT — Кальянная карта</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0B0A09;
+      --surface: #14110E;
+      --gold: #C9A45C;
+      --patina: #4FB3A6;
+      --bronze: #7A5530;
+      --steel: #C8CCD0;
+      --pale: #E8CF94;
+      --text: #EDE6D8;
+      --muted: #9A8F7D;
+      --line: rgb(201 164 92 / 25%);
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --sans: Manrope, system-ui, sans-serif;
+      --wrap: 1100px;
+      --gutter: clamp(20px, 5vw, 64px);
+      --sticky-height: 116px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    html {
+      background: var(--bg);
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--sticky-height) + 20px);
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--bg);
+      font: 400 1rem/1.6 var(--sans);
+    }
+
+    .site {
+      background-image:
+        radial-gradient(circle, rgb(237 230 216 / 6%) .5px, transparent .8px),
+        radial-gradient(circle, rgb(201 164 92 / 5%) .45px, transparent .8px);
+      background-size: 7px 11px, 13px 9px;
+      background-position: 0 0, 3px 5px;
+    }
+
+    body:has(dialog[open]) { overflow: hidden; }
+    h1, h2, h3, p, blockquote, ul, ol, figure { margin: 0; }
+    h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1; }
+    ul, ol { padding: 0; list-style: none; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--pale); outline-offset: 5px; }
+    .wrap { width: min(calc(100% - var(--gutter) * 2), var(--wrap)); margin-inline: auto; }
+    .print-only { display: none; }
+
+    .diamond-rule {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: var(--gold);
+      font-size: .85rem;
+    }
+
+    .diamond-rule::before, .diamond-rule::after {
+      content: "";
+      width: 44px;
+      height: 1px;
+      background: var(--line);
+    }
+
+    .stone {
+      position: relative;
+      display: block;
+      width: min(100%, var(--stone-size, 132px));
+      height: auto;
+      aspect-ratio: 1;
+      overflow: visible;
+      flex: none;
+      pointer-events: none;
+    }
+
+    .stone-gem, .stone-iris, .stone-layer { position: absolute; inset: 0; }
+    .stone-layer { display: block; width: 100%; height: 100%; }
+    .stone-iris { overflow: hidden; }
+    .stone-iridescence {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      background: radial-gradient(ellipse 33% 5% at 50% 50%, #fffc, transparent 94%);
+    }
+    .stone.live .stone-gem img { visibility: hidden; }
+    .stone-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: 24px 12px;
+      max-width: 1440px;
+      margin-inline: auto;
+      padding: clamp(12px, 2.5vw, 36px);
+      --stone-size: 170px;
+    }
+    .stone-gallery figure { display: grid; justify-items: center; align-content: start; text-align: center; }
+
+    @media screen and (prefers-reduced-motion: no-preference) {
+      .mix-card .stone.visible .stone-gem { animation: float var(--stone-period) ease-in-out var(--stone-delay) infinite; }
+      .mix-card .stone.visible .stone-iridescence { animation: shimmer var(--stone-period) ease-in-out var(--stone-delay) infinite; }
+      body:has(.sheet[open]) .site .stone :is(.stone-gem, .stone-iridescence) { animation-play-state: paused; }
+
+      @keyframes float { 50% { transform: translateY(-1.1%); } }
+      @keyframes shimmer {
+        0%, 60%, 100% { transform: translate(-26%, -25%) rotate(-32deg); opacity: 0; }
+        79% { opacity: .19; }
+        96% { transform: translate(23%, 26%) rotate(-32deg); opacity: 0; }
+      }
+
+      .sheet[open] { animation: sheet-in 220ms ease-out; }
+      @keyframes sheet-in { from { transform: translateY(16px); opacity: .55; } }
+    }
+
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+    .sticky {
+      position: sticky;
+      z-index: 2;
+      top: 0;
+      background: rgb(11 10 9 / 97%);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .rail {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: auto hidden;
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
+      padding: 5px var(--gutter);
+      scroll-padding-inline: var(--gutter);
+    }
+
+    .rail::-webkit-scrollbar { display: none; }
+    .rail :focus-visible { outline-offset: 2px; }
+    .section-links { gap: 22px; min-height: 45px; border-bottom: 1px solid var(--line); }
+
+    .section-links a {
+      flex: none;
+      color: var(--pale);
+      font-size: .875rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .section-links a:hover { color: var(--text); }
+    .filters { min-height: 52px; }
+
+    .chip {
+      flex: none;
+      background: transparent;
+      border: 1px solid var(--line);
+      padding: 6px 12px;
+      border-radius: 99px;
+      color: var(--text);
+      font-size: .875rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip:hover { border-color: var(--gold); }
+    .result { display: block; width: min(calc(100% - var(--gutter) * 2), var(--wrap)); margin: 0 auto; padding-bottom: 6px; color: var(--muted); font-size: .8125rem; }
+    .menu-section { border-bottom: 1px solid var(--line); }
+    .section-head { margin-bottom: 25px; }
+    .section-head > .diamond-rule { justify-content: flex-start; margin-bottom: 8px; }
+    .section-head > .diamond-rule::before { display: none; }
+    .section-head h2 { font-size: clamp(2.75rem, 8vw, 4.8rem); letter-spacing: -.018em; }
+    .section-title-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+    .section-title-row .tier-price { margin-inline-start: auto; }
+    .section-kicker { color: var(--pale); margin-top: 8px; font-size: .875rem; }
+    .section-note, .section-text { color: var(--muted); margin-top: 8px; font-size: .875rem; }
+
+    .mix-group + .mix-group { margin-top: 30px; }
+
+    .group-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 16px;
+      padding-bottom: 9px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .group-heading h3 { color: var(--pale); font-size: clamp(1.75rem, 5vw, 2.45rem); }
+    .tier-price { color: var(--pale); font: 600 clamp(2rem, 6vw, 2.9rem)/1 var(--serif); white-space: nowrap; }
+    .mix-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 10px; }
+
+    .mix-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      gap: 5px;
+      text-align: center;
+      padding: 8px 4px 11px;
+      border: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    .mix-card:is(:hover, :focus-visible) .stone { filter: brightness(1.12); }
+
+    .stone-name {
+      display: block;
+      color: var(--stone-ink, var(--gold));
+      font: 700 .625rem/1.4 var(--sans);
+      text-transform: uppercase;
+      letter-spacing: .14em;
+      overflow-wrap: anywhere;
+    }
+
+    .mix-name { font: 600 clamp(1.16rem, 5vw, 1.65rem)/1.04 var(--serif); overflow-wrap: anywhere; }
+    .mix-ingredients { max-width: 100%; color: var(--muted); font-size: .6875rem; line-height: 1.45; overflow-wrap: anywhere; }
+    .mix-meta { display: flex; justify-content: center; flex-wrap: wrap; align-items: baseline; gap: 2px 7px; margin-top: 3px; }
+    .mix-label, .hit { color: var(--pale); font-size: .625rem; line-height: 1.35; }
+    .hit { color: var(--bg); background: var(--pale); border-radius: 2px; padding: 1px 5px; }
+
+    .garden { background: radial-gradient(ellipse at 90% 14%, rgb(153 68 74 / 11%), transparent 30%); }
+
+    .garden-tray {
+      --stone-size: 142px;
+      gap: clamp(5px, 1.4vw, 15px);
+      padding: clamp(7px, 2vw, 20px);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background:
+        radial-gradient(circle, rgb(229 174 177 / 8%) .45px, transparent .8px) 0 0 / 4px 5px,
+        linear-gradient(152deg, #2a1720, #140d14 74%);
+      box-shadow: inset 0 1px 16px #080507, 0 12px 32px #050304;
+    }
+
+    .garden-tray .mix-item {
+      min-width: 0;
+      border-radius: 4px;
+      background: radial-gradient(ellipse at 50% 30%, rgb(72 35 50 / 28%), rgb(13 8 13 / 65%) 75%);
+      box-shadow: inset 0 2px 9px #090609, 0 1px rgb(232 207 148 / 12%);
+    }
+
+    .garden-tray .mix-card { padding-inline: 7px; }
+    .serving { margin-top: 16px; color: var(--muted); font-size: .8125rem; }
+
+    .amazon { background: radial-gradient(ellipse at 75% 25%, rgb(145 82 49 / 19%), transparent 52%); }
+    .collection-banner { display: grid; align-items: center; gap: 16px; margin-bottom: 24px; text-align: center; }
+    .collection-banner .section-head { margin-bottom: 0; }
+    .collection-banner .diamond-rule { justify-content: center; }
+    .collection-banner .diamond-rule::before { display: block; }
+    .amazon-art { display: grid; justify-items: center; --stone-size: 320px; }
+    .amazon-art figcaption { color: var(--stone-ink); font: 600 clamp(1.25rem, 4vw, 1.8rem)/1.1 var(--serif); margin-top: 5px; text-transform: uppercase; letter-spacing: .13em; text-align: center; }
+    .edition { margin-bottom: 8px; color: var(--pale); font-size: .75rem; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; }
+
+    .story {
+      max-width: 36ch;
+      margin: 13px auto 0;
+      color: var(--pale);
+      font: italic 500 clamp(1.55rem, 4vw, 2.05rem)/1.2 var(--serif);
+    }
+
+    .features { display: grid; gap: 8px; width: fit-content; margin-inline: auto; }
+    .feature { display: flex; align-items: center; gap: 10px; color: var(--text); font-size: .875rem; }
+    .feature svg { flex: 0 0 25px; width: 25px; height: 25px; fill: none; stroke: var(--gold); stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; }
+    .amazon-finish { text-align: center; max-width: 61ch; margin: 25px auto 0; }
+    .amazon-finish .diamond-rule { margin-bottom: 6px; }
+    .amazon-final { color: var(--muted); margin-top: 12px; }
+    .footer { text-align: center; padding: 28px 0 36px; color: var(--muted); font-size: .8125rem; }
+
+    .sheet {
+      position: fixed;
+      inset: auto 0 0;
+      width: 100%;
+      max-width: 100%;
+      max-height: 88vh;
+      max-height: 88dvh;
+      margin: 0;
+      padding: 0;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 18px 18px 0 0;
+      background: var(--surface);
+      box-shadow: 0 -12px 70px rgb(0 0 0 / 60%);
+      overscroll-behavior: contain;
+    }
+
+    .sheet::backdrop { background: rgb(0 0 0 / 75%); }
+    .sheet-inner { position: relative; padding: 30px 20px max(24px, env(safe-area-inset-bottom)); text-align: center; }
+    .sheet-grip { position: absolute; inset: 0 64px auto; height: 28px; touch-action: none; }
+    .sheet-grip::after { content: ""; display: block; width: 38px; height: 3px; border-radius: 3px; margin: 10px auto; background: var(--gold); opacity: .55; }
+
+    .sheet-close {
+      position: absolute;
+      z-index: 1;
+      top: 9px;
+      right: 9px;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: var(--bg);
+      color: var(--pale);
+      font: 400 1.6rem/1 var(--sans);
+      cursor: pointer;
+    }
+
+    .sheet-art { display: grid; place-items: center; margin-inline: auto; --stone-size: min(300px, 77vw); }
+    .sheet h2 { font-size: clamp(1.95rem, 8vw, 3rem); margin-top: 5px; }
+    .sheet-legend { margin-top: 9px; color: var(--pale); font: italic 600 1.25rem/1.15 var(--serif); }
+    .sheet-price { display: block; margin-top: 16px; }
+    .ingredients { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 5px 8px; margin-top: 13px; font-size: .8125rem; }
+    .ingredient { display: inline-flex; gap: 5px; align-items: center; border: 1px solid var(--line); border-radius: 99px; padding: 3px 9px; }
+    .ingredient-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--ingredient-color); }
+
+    .glyph-library { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .glyph-library symbol path { vector-effect: non-scaling-stroke; }
+    .photo, .plate-photo {
+      --photo-mask: linear-gradient(to right, transparent, #000 7% 93%, transparent),
+                    linear-gradient(to bottom, transparent, #000 6% 94%, transparent);
+      -webkit-mask-image: var(--photo-mask);
+      -webkit-mask-composite: source-in;
+      mask-image: var(--photo-mask);
+      mask-composite: intersect;
+    }
+    .photo { display: block; max-width: 100%; mix-blend-mode: lighten; }
+    .hero-art, .profile-frame, .legend-frame {
+      display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center;
+    }
+    .cover-photo, .profile-photo { width: auto; height: auto; max-height: 100%; }
+    .mark, .petroglyph, .map-animals {
+      fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .petroglyph, .map-animals { color: var(--gold); opacity: .72; }
+    .engraved-rule { display: flex; align-items: center; gap: 12px; }
+    .engraved-rule::before, .engraved-rule::after {
+      content: ""; height: 1px; background: linear-gradient(90deg, var(--bronze), transparent); width: 83px;
+    }
+    .engraved-rule::before { width: 25px; background: var(--bronze); }
+    .petroglyph { width: 48px; height: 30px; }
+
+    .hero {
+      overflow: hidden; position: relative; isolation: isolate;
+      background: radial-gradient(ellipse at 52% 64%, #3a2818 0%, #1e1710 27%, var(--bg) 64%);
+    }
+    .hero::after, .prologue::after {
+      content: ""; position: absolute; height: 1px; inset: auto 7% 0;
+      background: linear-gradient(90deg, transparent, var(--bronze) 25%, var(--patina) 65%, transparent); opacity: .55;
+    }
+    .hero-layout {
+      display: grid; position: relative; min-height: 470px; height: 94svh; max-height: 820px;
+      text-align: center; isolation: isolate;
+    }
+    .hero-copy { position: relative; z-index: 1; align-self: start; padding-top: clamp(26px, 5svh, 58px); }
+    .hero-brand { display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .hero-brand::before, .hero-brand::after { content: ""; width: 22px; height: 1px; background: var(--gold); }
+    .wordmark, .hero-count, .tier-level, .strength-label {
+      font: 600 .67rem/1.45 var(--sans); letter-spacing: .16em; text-transform: uppercase;
+    }
+    .wordmark { color: var(--pale); }
+    .hero h1 { font-size: clamp(2.8rem, 11vw, 4.9rem); line-height: .88; letter-spacing: -.035em; margin: .35em 0; }
+    .hero h1 span { display: block; }
+    .hero h1 span:last-child { color: var(--pale); font-style: italic; }
+    .hero-count { color: #c5b6a1; letter-spacing: .095em; font-size: clamp(.56rem, 2.15vw, .73rem); }
+    .hero-art { position: absolute; inset: clamp(138px, 21%, 180px) 0 6%; }
+    .hero-art .stone {
+      position: absolute; left: var(--stone-x); top: var(--stone-y); width: var(--stone-width); translate: -50% -50%;
+    }
+
+    .prologue { position: relative; overflow: hidden; isolation: isolate; }
+    .legend-layout {
+      position: relative; display: grid; grid-template-columns: .82fr 1.18fr;
+      align-items: center; gap: 16px 10px; padding-block: clamp(38px, 8vw, 104px);
+    }
+    .legend-frame { height: clamp(260px, 63vw, 540px); }
+    .legend-photo {
+      height: 100%; width: 100%; object-fit: cover; object-position: 46% 23%;
+      --photo-mask: radial-gradient(ellipse 48% 47% at 48% 47%, #000 49%, transparent);
+    }
+    .legend-copy h2, .atlas h2 { font-size: clamp(2.6rem, 8vw, 5.6rem); letter-spacing: -.04em; }
+    .legend-copy p { max-width: 28ch; margin-top: .7em; color: #daceb8; font: italic 500 clamp(1.17rem, 3.5vw, 2rem)/1.21 var(--serif); }
+    .legend-steps {
+      grid-column: 1 / -1; display: flex; align-items: flex-start; justify-content: center; gap: 12px;
+      padding-top: 16px; border-top: 1px solid color-mix(in srgb, var(--steel) 22%, transparent);
+    }
+    .legend-steps li { position: relative; flex: 1; text-align: center; color: var(--pale); font-size: .75rem; line-height: 1.35; }
+    .legend-steps li + li::before { content: "→"; position: absolute; left: -10px; top: 8px; color: var(--patina); }
+    .legend-steps .mark { display: block; width: 28px; height: 28px; margin: 0 auto 8px; }
+
+    .atlas { padding: clamp(46px, 8vw, 110px) 0; background: radial-gradient(ellipse at 60% 55%, #14201c 0%, var(--bg) 65%); }
+    .atlas-heading { margin-bottom: 23px; }
+    .atlas-heading p { max-width: 29ch; margin-top: 12px; color: #beb7a9; font-size: .9rem; }
+    .chart { position: relative; isolation: isolate; width: min(calc(100% - 12px), 680px); margin-inline: auto; aspect-ratio: 360 / 468; }
+    .chart-drawing { display: block; width: 100%; height: 100%; }
+    .coastlines { fill: url(#hatching); stroke: #ae8e55; stroke-width: .9; stroke-linejoin: round; }
+    .sea-lines { fill: none; stroke: var(--patina); stroke-width: .6; opacity: .45; }
+    .trail { fill: none; stroke: #87b5a4; stroke-width: 1.05; stroke-dasharray: 2 4; opacity: .8; }
+    .compass { fill: none; stroke: var(--gold); stroke-width: .72; }
+    .compass .needle { fill: var(--gold); }
+    .land-labels { fill: #f4e3bc; font: 600 12.4px var(--serif); text-anchor: middle; }
+    .land-labels text { paint-order: stroke; stroke: #111511; stroke-width: 3px; stroke-linejoin: round; }
+    .heart-label { fill: var(--pale); font: italic 600 10.4px var(--serif); text-anchor: middle; }
+    .map-pin {
+      position: absolute; display: grid; place-items: center; width: 8.15%; aspect-ratio: 1;
+      translate: -50% -50%; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer;
+    }
+    .map-pin .stone { width: 100%; }
+    .map-pin:is(:hover, :focus-visible) { background: rgb(79 179 166 / 20%); outline: 1px solid var(--patina); }
+    .heart-pin {
+      left: 50%; top: 50%; width: 11%; border: 1px solid var(--gold);
+      box-shadow: 0 0 0 3px rgb(201 164 92 / 17%); background: #211a10;
+    }
+
+    .chip[aria-pressed="true"] { color: #07130f; background: var(--patina); border-color: var(--patina); }
+    .menu-section { padding-block: 0 clamp(52px, 8vw, 112px); }
+    .chapter-head {
+      min-height: clamp(270px, 53svh, 560px); position: relative; isolation: isolate; display: grid;
+      align-content: center; grid-template-columns: auto 1fr; align-items: start; gap: clamp(12px, 4vw, 54px);
+      margin-bottom: clamp(32px, 6vw, 76px); border-bottom: 1px solid var(--line);
+    }
+    .chapter-photo {
+      position: absolute; z-index: -1; top: 0; right: 0; height: 100%; width: 78%; object-fit: cover; object-position: center 40%;
+      opacity: .28; --photo-mask: radial-gradient(ellipse 43% 48% at 57% 48%, #000 43%, transparent);
+    }
+    .chapter-number { color: var(--gold); font: 500 clamp(3.5rem, 13vw, 9rem)/.82 var(--serif); letter-spacing: -.08em; }
+    .chapter-copy { align-self: center; padding-block: 4px; }
+    .chapter-copy h2 { font-size: clamp(2.2rem, 7vw, 5.4rem); }
+    .chapter-copy .section-title-row { display: block; }
+    .chapter-copy .tier-price { display: block; font-size: clamp(1.6rem, 4vw, 2.35rem); margin: .33em 0; }
+    .chapter-copy .section-kicker { color: #d9cbb1; }
+    .chapter-copy .engraved-rule { margin-top: 13px; }
+    .tier-plaque {
+      display: grid; grid-template-columns: 1fr auto; gap: 9px 12px; align-items: baseline;
+      padding: clamp(14px, 2vw, 27px); margin-bottom: 19px; border: 1px solid var(--bronze);
+      background: linear-gradient(125deg, #251c13, #14110e 70%);
+    }
+    .tier-plaque h3 { grid-column: 1; font-size: clamp(1.75rem, 5vw, 2.25rem); }
+    .tier-plaque .tier-price { grid-area: 2 / 2; font-size: clamp(1.65rem, 5.5vw, 2.4rem); }
+    .tier-level { color: var(--gold); }
+    .tier-plaque p { grid-column: 1 / -1; color: #bcaf9c; font-size: .78rem; }
+    .strength { display: inline-grid; grid-template-columns: auto auto; align-items: center; gap: 8px; width: max-content; color: var(--pale); }
+    .tier-plaque .strength { grid-template-columns: auto; gap: 4px; }
+    .strength-label { font-size: .72rem; letter-spacing: .095em; }
+    .bars { display: flex; gap: 4px; }
+    .bars i { width: 22px; height: 6px; border: 1px solid #51847b; transform: skewX(-12deg); }
+    .bars .filled { border-color: var(--gold); background: linear-gradient(125deg, var(--bronze), var(--gold) 60%, #e6cb91); box-shadow: 0 0 5px rgb(79 179 166 / 36%); }
+    .sheet-land { margin-top: 7px; font-size: .84rem; color: #8ecabe; }
+    .sheet .strength { margin-top: 14px; }
+    .garden-tray { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .garden-tray .mix-name { font-size: clamp(1rem, 3.5vw, 1.65rem); }
+    .garden-tray .mix-card { padding-inline: 3px; }
+    .collection-banner { position: relative; isolation: isolate; padding-top: clamp(48px, 9vw, 125px); }
+    .profile-frame { height: clamp(290px, 78vw, 570px); }
+    .profile-photo {
+      --photo-mask: linear-gradient(to right, transparent, #000 12% 72%, transparent 99%),
+                    linear-gradient(to bottom, transparent, #000 11% 88%, transparent);
+    }
+    .amazon-art { margin-block: 15px 24px; }
+    .amazon-art figcaption { font-size: clamp(.95rem, 3vw, 1.35rem); }
+    .medallion { display: grid; place-items: center; width: min(78%, 245px); aspect-ratio: 1; isolation: isolate; }
+    .medallion > * { grid-area: 1 / 1; }
+    .plate-photo { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; opacity: .75; --photo-mask: radial-gradient(circle closest-side, #000 80%, transparent); }
+    .medallion .stone { width: 49%; }
+    .amazon-finish .engraved-rule { justify-content: center; margin-bottom: 15px; }
+    .amazon-finish .engraved-rule::before { width: 83px; transform: rotate(180deg); background: linear-gradient(90deg, var(--bronze), transparent); }
+
+    @media (max-width: 420px) {
+      .section-links { gap: 16px; }
+      .section-links a { font-size: .75rem; }
+    }
+
+    @media screen and (min-width: 700px) {
+      .hero { background: radial-gradient(ellipse at 70% 52%, #3c2717 0%, #1b1510 25%, var(--bg) 56%); }
+      .hero-layout { grid-template-columns: 1fr 1fr; align-items: center; height: 91svh; min-height: 530px; max-height: 930px; text-align: left; }
+      .hero-copy { align-self: center; padding: 0; }
+      .hero-brand { justify-content: flex-start; }
+      .hero-brand::after { display: none; }
+      .hero h1 { font-size: clamp(3.1rem, 6.1vw, 6.5rem); margin-block: .35em; }
+      .hero-count, .wordmark { font-size: .73rem; }
+      .hero-art { position: relative; inset: auto; align-self: center; height: 85%; width: 100%; }
+      .legend-layout { grid-template-columns: 1fr 1fr; gap: 0 clamp(25px, 6vw, 80px); }
+      .legend-frame { grid-area: 1 / 1 / 3; height: min(53vw, 540px); }
+      .legend-photo { width: auto; height: auto; max-height: 100%; }
+      .legend-copy { align-self: end; }
+      .legend-steps { grid-column: 2; align-self: start; margin-top: 25px; }
+      .atlas { display: grid; grid-template-columns: minmax(200px, .65fr) minmax(0, 1.35fr); align-items: center; gap: 4vw; padding-inline: max(var(--gutter), calc((100% - var(--wrap)) / 2)); }
+      .atlas-heading { width: auto; margin: 0; }
+      .chart { width: 100%; }
+      .tier { display: grid; grid-template-columns: minmax(175px, .74fr) minmax(0, 2.55fr); align-items: center; gap: clamp(14px, 3vw, 50px); }
+      .tier-plaque { display: flex; flex-direction: column; margin: 0; }
+      .tier .mix-grid { gap: 6px; }
+      .collection-banner { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto auto; text-align: left; }
+      .profile-frame { grid-area: 1 / 1 / 3; height: clamp(480px, 48vw, 700px); }
+      .collection-banner .section-head { align-self: end; }
+      .amazon-art { grid-column: 2; justify-items: start; align-self: start; margin: 0; }
+      .amazon-art figcaption { margin-top: 12px; }
+      .rail { padding-inline: max(var(--gutter), calc((100% - var(--wrap)) / 2)); }
+      .section-links { gap: 30px; }
+      .mix-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; --stone-size: 170px; }
+      .mix-card { padding-inline: 8px; }
+      .mix-ingredients { font-size: .75rem; }
+      .stone-name { font-size: .6875rem; }
+
+      .garden-tray { grid-template-columns: repeat(3, minmax(0, 1fr)); --stone-size: 184px; }
+      .collection-banner { gap: 22px; }
+      .collection-banner .diamond-rule { justify-content: flex-start; }
+      .collection-banner .diamond-rule::before { display: none; }
+      .story { margin-inline: 0; }
+      .amazon-art { --stone-size: 380px; }
+      .sheet { inset: 0; margin: auto; width: min(560px, calc(100% - 56px)); border-radius: 12px; }
+      .sheet-inner { padding: 26px 34px 24px; }
+      .sheet-grip { display: none; }
+    }
+
+    @page { size: A4 portrait; margin: 0; }
+
+    @media print {
+      *, *::before, *::after { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      html, body, .site { background: var(--bg); }
+      html { font-size: 10pt; scroll-behavior: auto; }
+      body:has(dialog[open]) { overflow: visible; }
+      .wrap { width: auto; margin: 0; }
+      .sticky, .atlas, .footer, .sheet { display: none !important; }
+      .stone.live .stone-gem img { visibility: visible; }
+      .stone canvas { display: none; }
+      .print-page, .print-page[hidden] {
+        position: relative; display: flex !important; flex-direction: column; justify-content: center;
+        min-height: 296mm; padding: 11mm 13mm; border: 0; break-after: page; background: var(--bg);
+      }
+      .print-page::before { content: ""; position: absolute; inset: 6mm; border: 1px solid var(--bronze); pointer-events: none; }
+      .amazon.print-page { break-after: auto; padding-bottom: 24mm; }
+      main [hidden]:is(.mix-group, .mix-item) { display: block !important; }
+      #guest .tier[hidden] { display: grid !important; }
+      .photo, .plate-photo { mix-blend-mode: normal; }
+      .hero, .prologue { background: var(--bg); overflow: visible; }
+      .hero::after { inset-inline: 0; background: var(--bronze); }
+      .prologue::after { display: none; }
+      .hero-layout { grid-template-columns: 1.05fr 1fr; min-height: 0; height: 154mm; max-height: none; text-align: left; }
+      .hero-copy { align-self: center; padding: 0; }
+      .hero-brand { justify-content: start; }
+      .hero-brand::after { display: none; }
+      .wordmark, .hero-count { font-size: 7pt; }
+      .hero h1 { font-size: 34pt; }
+      .hero-art { position: relative; inset: auto; align-self: center; height: 90%; width: 100%; }
+      .legend-layout { grid-template-columns: .85fr 1.15fr; padding: 7mm 0 0; gap: 0 6mm; }
+      .legend-frame { grid-area: 1 / 1 / 3; height: 85mm; }
+      .legend-photo { width: auto; height: auto; max-height: 100%; }
+      .legend-copy { align-self: end; }
+      .legend-copy h2 { font-size: 32pt; }
+      .legend-copy p { font-size: 15pt; margin-top: 3mm; }
+      .legend-steps { grid-column: 2; align-self: start; margin-top: 4mm; padding-top: 3mm; gap: 2mm; }
+      .legend-steps li { font-size: 8pt; }
+      .legend-steps .mark { width: 6mm; height: 6mm; margin-bottom: 1mm; }
+
+      .chapter-head { min-height: 38mm; margin-bottom: 5mm; gap: 6mm; }
+      .chapter-number { font-size: 46pt; }
+      .chapter-photo { width: 42%; }
+      .chapter-copy h2, .section-head h2 { font-size: 31pt; }
+      .chapter-copy .engraved-rule { margin-top: 1mm; }
+      .petroglyph { width: 9mm; height: 5mm; }
+      .section-kicker, .section-note, .section-text { margin-top: 1mm; font-size: 9pt; }
+      .chapter-copy .tier-price { margin: 1mm 0; font-size: 17pt; }
+      .mix-group + .mix-group { margin-top: 4mm; }
+      .tier { display: grid; grid-template-columns: 38mm 1fr; align-items: center; gap: 3mm; }
+      .tier-plaque { display: flex; flex-direction: column; padding: 3mm; gap: 2mm; margin: 0; }
+      .tier-plaque h3 { font-size: 18pt; }
+      .tier-plaque .tier-price { font-size: 18pt; }
+      .tier-plaque p { font-size: 8pt; }
+      .tier-plaque .strength { display: grid; gap: 1mm; grid-template-columns: auto; }
+      .bars i { width: 5mm; }
+      .group-heading { padding-bottom: 1mm; margin-bottom: 1mm; break-after: avoid; }
+      .group-heading h3 { font-size: 16pt; }
+      .tier-price { font-size: 24pt; }
+      .mix-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2mm; }
+      #signature .mix-grid, .garden-tray { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .mix-item, .mix-card, .feature { break-inside: avoid; }
+      .mix-card { padding: 0 1mm 1mm; gap: .7mm; --stone-size: 28mm; }
+      #signature .mix-card { --stone-size: 21mm; }
+      .stone-name { font-size: 7pt; }
+      .mix-name { font-size: 11pt; }
+      .mix-ingredients, .mix-label, .hit { font-size: 7.5pt; }
+      .garden-tray { gap: 2mm; padding: 3mm; }
+      .garden-tray .mix-card { --stone-size: 40mm; padding: 2mm; }
+      .garden-tray .mix-name { font-size: 12pt; }
+      .serving { margin-top: 4mm; font-size: 9pt; }
+
+      .collection-banner { grid-template-columns: .95fr 1.05fr; text-align: left; padding-top: 0; margin-bottom: 5mm; gap: 3mm 6mm; }
+      .profile-frame { grid-area: 1 / 1 / 3; height: 143mm; }
+      .collection-banner .section-head { align-self: end; }
+      .collection-banner .diamond-rule { justify-content: start; }
+      .amazon-art { grid-column: 2; align-self: start; justify-items: start; margin: 2mm 0 0; }
+      .medallion { width: 45mm; }
+      .amazon-art figcaption { font-size: 10pt; }
+      .story { margin: 3mm 0 0; font-size: 15pt; }
+      .feature, .amazon-final { font-size: 10pt; }
+      .feature svg { flex-basis: 6mm; width: 6mm; height: 6mm; }
+      .amazon-finish { margin-top: 5mm; }
+      .print-only { display: block; }
+      .print-service { position: absolute; inset: auto 13mm 11mm; border-top: 1px solid var(--line); padding-top: 3mm; text-align: center; color: var(--muted); font-size: 8.6pt; }
+    }
+  </style>
+</head>
+<body>
+  <div class="site">
+    <svg class="glyph-library" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="wolf" viewBox="0 0 64 40">
+          <path d="m2 24 9-3 10-8 13 1 9-2 5-7 2 5 5-1 7 5-8 2-7 6-7 1-3 11-3 1 1-12-12-2-7 6-8 6-3-1 9-10-4 1z M23 21l-1 9-5 5m26-14 2 8 6 2"/>
+        </symbol>
+        <symbol id="howl" viewBox="0 0 64 40">
+          <path d="m3 28 11-7 9-7 10 1 7-4 4-9 4 5 7-5 4 1-6 9-4 3-3 8-9 1-2 10-3 2 1-12-10-3-6 5-6 8-5 1 8-12z M24 22l1 6-4 7m24-12 4 10h4"/>
+        </symbol>
+        <symbol id="cat" viewBox="0 0 64 40">
+          <path d="m3 29 4-1 5-10 7-5 13 1 9-4 6 1 3-4 3 4 5 2 4 5-7 1-2 9-2-8-4 1-7 5-2 8h-4l1-11-12-1-6 5-4 6H9l5-10 M20 22l2 6-3 5m23-9 3 8 5 1 M48 15l4 1"/>
+        </symbol>
+        <symbol id="huntress" viewBox="0 0 64 40">
+          <path d="m28 6 2-3 4 1 1 4-4 2z M31 10l-2 9-5 7 10 1-3-9 3-7 M29 13l-7 4-7-5m18 2 8 3 2-7 M27 26l-5 8-6 3m15-10 5 7 5 2 M41 36l4-33 2 6-4-1z M12 9l7 2-2 10-5 4-3-6z"/>
+        </symbol>
+        <symbol id="stag" viewBox="0 0 64 40">
+          <path d="m7 19 8-4 18 1 9-7 8 1 6 4-9 1-5 7-8 2-2 11h-3l1-12-13-2-6 12-4 2 5-15z M18 22l1 8-3 5m25-13 2 9 5 2 M44 9l-7-5-2-4m6 7-1-6m4 7 5-4 1-4m-3 5 7-3"/>
+        </symbol>
+        <symbol id="bird" viewBox="0 0 64 40">
+          <path d="m3 7 14 5 11 5 8 2 9-8 15-6-11 10-7 7 11-2 6 2-11 2-10 6-10 5 3-9-10-3-10-7z M11 11l14 9m24-8-9 8"/>
+        </symbol>
+        <symbol id="stone-mark" viewBox="0 0 32 32"><path d="m3 17 6-10 12-2 8 9-7 12-12 1z m6-10 5 9 7-11m-7 11 8 10m-8-10-4 11m4-11 15-2"/></symbol>
+        <symbol id="bowl-mark" viewBox="0 0 32 32"><path d="m4 9 23 1-3 9-7 2-1 5 4 2H9l4-3v-5l-6-3z M4 9l4-3 15 1 4 3"/></symbol>
+        <symbol id="smoke-mark" viewBox="0 0 32 32"><path d="M6 28c13-7-7-10 6-18m2 18c15-11-6-13 7-25m0 23c10-6-1-9 7-16"/></symbol>
+      </defs>
+    </svg>
+
+    <div class="opening print-page">
+      <header class="hero" id="cover">
+        <div class="hero-layout wrap">
+          <div class="hero-copy">
+            <div class="hero-brand"><span class="wordmark">REGENT · Кальянная карта</span></div>
+            <h1><span>Сокровищница</span> <span>Алонни</span></h1>
+            <p class="hero-count">30 камней · 6 земель · 1 хранительница</p>
+          </div>
+          <div class="hero-art">
+            <img class="photo cover-photo" src="assets/img/7.jpg" width="848" height="1288" fetchpriority="high" alt="Кальян Maklaud Bravie Alonny во весь рост">
+          </div>
+        </div>
+      </header>
+      <section class="prologue" aria-labelledby="legend-title">
+        <div class="wrap legend-layout">
+          <div class="legend-frame"><img class="photo legend-photo" src="assets/img/5.jpg" width="856" height="1296" loading="lazy" alt="Бронзовая маска Алонни анфас"></div>
+          <div class="legend-copy">
+            <h2 id="legend-title">Легенда</h2>
+            <p>Алонни прошла сотню земель с копьём и щитом и в каждой брала по камню. В камне заперт вкус той земли — отпустить его может только дым.</p>
+          </div>
+          <ol class="legend-steps">
+            <li><svg class="mark" aria-hidden="true"><use href="#stone-mark"/></svg>Выберите камень</li>
+            <li><svg class="mark" aria-hidden="true"><use href="#bowl-mark"/></svg>Мастер забьёт чашу</li>
+            <li><svg class="mark" aria-hidden="true"><use href="#smoke-mark"/></svg>Дым откроет вкус</li>
+          </ol>
+        </div>
+      </section>
+    </div>
+
+    <section id="lands" class="atlas" aria-labelledby="atlas-title">
+      <div class="atlas-heading wrap">
+        <h2 id="atlas-title">Карта сотни земель</h2>
+        <p>Камень лежит там, где его нашли. Нажмите на любой.</p>
+      </div>
+      <div class="chart">
+        <svg class="chart-drawing" viewBox="0 0 360 468" aria-hidden="true">
+          <defs>
+            <pattern id="soundings" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M8 9h2m-1-1v2" stroke="#4FB3A6" opacity=".23" stroke-width=".55"/></pattern>
+            <pattern id="hatching" width="5" height="5" patternUnits="userSpaceOnUse"><path d="m0 5 5-5" stroke="#C9A45C" opacity=".14" stroke-width=".6"/></pattern>
+          </defs>
+          <rect width="360" height="468" fill="url(#soundings)"/>
+          <g class="sea-lines">
+            <path d="M9 77q34 3 48-14t30-31 M11 83q37 1 54-15t24-27 M270 19q-8 37 16 56t63 24 M273 25q-2 28 16 45t59 23 M7 420q47 22 81 4t52 20 M5 427q47 24 84 4t46 18 M240 446q20-26 55-25t55-34 M252 445q20-19 46-19t50-29"/>
+          </g>
+          <g class="coastlines">
+            <path d="m64 71 9-7 3-17 16-2 2-11 14-3 12-15 21 4 15-9 21 6 13-7 16 10 12-2 11 14 15 1 5 12 17 9-6 12 6 9-15 12-2 13-20 3-10 12-17-2-11 10-17-4-14 8-17-7-17 3-19-11-19 2-6-12-20-5 1-10-12-5z"/>
+            <path d="m5 167 8-12 8-6 2-14 18-6 5-11 21 2 10-10 14 8 16-2 7 10 19 6 1 15 12 8-4 17 5 16-9 14 4 12-13 9-4 14-20 3-10 8-18-4-20 9-12-6-18 1-6-13-13-5 2-16-8-8 6-15z"/>
+            <path d="m212 151 8-9 2-11 18-3 10-14 15 3 13-11 18 9 15-2 10 12 16 2 1 13 13 6-4 16 8 9-7 14 3 13-12 9-1 11-19 5-8 12-14-4-13 7-16-9-13 2-9-14-16-5 2-12-14-9 4-17-9-7z"/>
+            <path d="m7 303 8-12-3-10 12-7 5-15 17 1 11-10 16 4 15-6 11 8 13-2 5 13 12 5-2 12 11 11-4 13 7 11-7 14 3 12-14 10-3 18-19 5-5 10-16-3-16 8-14-6-16 4-7-11-16-5 2-16-9-12 5-14-7-9z"/>
+            <path d="m122 379 10-11-1-17 13-8 7-15 15-1 9-15 14 5 13-5 12 13 12 2 2 14 13 11-5 18 7 10-9 12 2 15-11 7-5 16-15 2-10 15-16-5-12 7-12-10-15-2-2-12-9-7 4-15-11-9z"/>
+            <path d="m219 277 11-8 1-13 14-2 9-13 15 4 10-10 14 7 15-6 9 10 15 1 4 10 13 9-2 14 7 12-5 13 5 11-7 13 3 16-12 9-2 17-15 5-6 10-16-3-12 10-15-6-15 5-9-13-15-3 1-17-12-11 5-16-8-12 7-14-6-11z"/>
+          </g>
+          <path class="trail" d="M173 74C121 86 165 143 92 164S105 218 180 234 196 147 271 167 327 239 290 293 214 287 184 374 107 420 78 340"/>
+          <g class="map-animals">
+            <use href="#howl" x="77" y="48" width="34" height="23"/><use href="#wolf" x="205" y="84" width="36" height="25"/>
+            <use href="#huntress" x="158" y="177" width="42" height="37"/><use href="#cat" x="284" y="366" width="45" height="28"/>
+            <use href="#bird" x="135" y="292" width="32" height="22"/><use href="#stag" x="22" y="364" width="36" height="24"/>
+          </g>
+          <g class="compass" transform="translate(308 58)">
+            <circle r="15"/><circle r="12"/><path d="M0-27 4-4 23 0 4 3 0 24-4 4-23 0-4-4z M-11-11l22 22m0-22L-11 11"/><path class="needle" d="m0-27 4 23-4 4zm0 27-4 4 4 20z"/>
+          </g>
+          <g class="land-labels">
+            <text x="160" y="45">Ледяной Север</text><text x="76" y="143">Ягодные сады</text><text x="281" y="143">Восточный базар</text>
+            <text x="68" y="280">Долина сладостей</text><text x="183" y="354">Солнечный берег</text><text x="290" y="270">Джунгли</text>
+          </g>
+          <text class="heart-label" x="180" y="269">Сердце амазонки</text>
+        </svg>
+        <a class="map-pin heart-pin" href="#amazon" aria-label="Сердце амазонки — к финалу" title="Сердце амазонки"></a>
+      </div>
+    </section>
+
+    <div class="sticky">
+      <nav class="rail section-links" aria-label="Разделы меню">
+        <a href="#lands">Карта</a>
+        <a href="#guest">Выбор гостя</a>
+        <a href="#signature">Авторские забивки</a>
+        <a href="#garden">Фруктовый сад</a>
+        <a href="#amazon">Амазонка</a>
+      </nav>
+      <div class="rail filters" role="group" aria-label="Настроения"></div>
+      <output class="result" aria-live="polite"></output>
+    </div>
+
+    <main>
+      <section class="menu-section print-page" id="guest" aria-labelledby="guest-title">
+        <div class="wrap">
+          <header class="section-head chapter-head">
+            <img class="photo chapter-photo" src="assets/img/2.jpg" loading="lazy" alt="">
+            <p class="chapter-number" aria-label="Глава I">I</p>
+            <div class="chapter-copy">
+              <h2 id="guest-title">Выбор гостя</h2>
+              <p class="section-kicker">Камни, с которых началась сокровищница</p>
+              <div class="engraved-rule" aria-hidden="true"><svg class="petroglyph"><use href="#howl"/></svg></div>
+            </div>
+          </header>
+          <div id="guest-mixes"></div>
+        </div>
+      </section>
+
+      <section class="menu-section print-page" id="signature" aria-labelledby="signature-title">
+        <div class="wrap">
+          <header class="section-head chapter-head">
+            <img class="photo chapter-photo" src="assets/img/1.jpg" loading="lazy" alt="">
+            <p class="chapter-number" aria-label="Глава II">II</p>
+            <div class="chapter-copy">
+              <div class="section-title-row">
+                <h2 id="signature-title">Авторские забивки</h2>
+                <span class="tier-price">4 200 ₽</span>
+              </div>
+              <p class="section-kicker">Камни, которые мастер огранил сам</p>
+              <p class="section-note">Крепость подберёт мастер.</p>
+              <div class="engraved-rule" aria-hidden="true"><svg class="petroglyph"><use href="#stag"/></svg></div>
+            </div>
+          </header>
+          <div id="signature-mixes"></div>
+        </div>
+      </section>
+
+      <section class="menu-section print-page garden" id="garden" aria-labelledby="garden-title">
+        <div class="wrap">
+          <header class="section-head chapter-head">
+            <img class="photo chapter-photo" src="assets/img/3.jpg" loading="lazy" alt="">
+            <p class="chapter-number" aria-label="Глава III">III</p>
+            <div class="chapter-copy">
+              <div class="section-title-row">
+                <h2 id="garden-title">Фруктовый сад</h2>
+                <span class="tier-price">6 000 ₽</span>
+              </div>
+              <p class="section-kicker">Шкатулка из шести камней</p>
+              <p class="section-text">Шесть самых сочных камней сокровищницы.</p>
+              <div class="engraved-rule" aria-hidden="true"><svg class="petroglyph"><use href="#cat"/></svg></div>
+            </div>
+          </header>
+          <ul class="mix-grid garden-tray" id="garden-mixes"></ul>
+          <p class="serving">С охлаждённым виноградом или лаймом — по запросу.</p>
+        </div>
+      </section>
+
+      <section class="menu-section print-page amazon" id="amazon" aria-labelledby="amazon-title">
+        <div class="wrap">
+          <div class="collection-banner">
+            <div class="profile-frame"><img class="photo profile-photo" src="assets/img/6.jpg" width="758" height="1288" loading="lazy" alt="Профиль Алонни в маске саблезуба"></div>
+            <header class="section-head">
+              <div class="diamond-rule" aria-hidden="true">✦</div>
+              <p class="edition">Единственный экземпляр</p>
+              <h2 id="amazon-title">«Амазонка»</h2>
+              <p class="section-kicker">Хранительница сокровищницы · Фирменный сет REGENT</p>
+              <blockquote class="story">«Это Алонни — последняя из амазонок. Она надела череп зверя, которого победила сама, и с тех пор выбирает, перед кем снять маску. Таких кальянов остались единицы. Сегодня она выбрала вас».</blockquote>
+            </header>
+            <figure class="amazon-art">
+              <div class="medallion"><img class="plate-photo" src="assets/img/8.jpg" width="776" height="769" loading="lazy" alt="Серебряная тарелка с гравировкой"></div>
+              <figcaption>«Сердце амазонки»</figcaption>
+            </figure>
+          </div>
+          <ul class="features">
+            <li class="feature">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 26v-4l-4-3V9l4-4h10l4 4v10l-4 3v4l-5 3zM7 10 3 6v7l4 4m18-7 4-4v7l-4 4M12 13l2 2m6-2-2 2m-4 8h4m-4-4 2-2 2 2"/></svg>
+              <span>Коллекционный Maklaud — 19 деталей ручной работы, платина</span>
+            </li>
+            <li class="feature">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 14h24c-1 6-5 10-12 10S5 20 4 14Zm8 13h8M8 10c2-2 5-3 8-3s6 1 8 3"/></svg>
+              <span>Любая чаша — фруктовая или глиняная</span>
+            </li>
+            <li class="feature">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 26c6-1 11-7 16-15M12 23C6 19 7 11 26 5c1 13-4 20-14 18Zm7-7 4 1m-8 3-1-5"/></svg>
+              <span>Любой табак — на ваш выбор</span>
+            </li>
+            <li class="feature">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 27 23 9m-8 9 1-7 6-6 5-1-1 6-5 6-6 2Zm5-5-1-5m1 5 5 1M7 23l3 3M4 26l2 2"/></svg>
+              <span>Бамбуковый мундштук — перья и агат</span>
+            </li>
+          </ul>
+          <div class="amazon-finish">
+            <div class="engraved-rule" aria-hidden="true"><svg class="petroglyph"><use href="#wolf"/></svg></div>
+            <p class="tier-price">8 000 ₽</p>
+            <p class="amazon-final">Она одна. Закажите — и сегодня вы главный гость вечера.</p>
+          </div>
+          <p class="print-service print-only">Кокосовый уголь · Лёд, молоко, сок — по запросу · 10–15 минут · REGENT</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer" id="service">
+      <p class="wrap">Кокосовый уголь · Лёд, молоко, сок — по запросу · 10–15 минут · REGENT</p>
+    </footer>
+  </div>
+
+  <dialog class="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-inner">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <button class="sheet-close" type="button" aria-label="Закрыть" autofocus>×</button>
+      <div class="sheet-art" aria-hidden="true"></div>
+      <p class="stone-name sheet-stone-name"></p>
+      <h2 id="sheet-title"></h2>
+      <div class="sheet-content"></div>
+    </div>
+  </dialog>
+
+  <script type="x-shader/x-fragment" id="opal-fragment">
+    precision highp float;
+    varying vec2 uv;
+    uniform sampler2D uNoise, uProfile, uPalette;
+    uniform vec3 uMain;
+    uniform vec2 uSeed, uFoot, uTurn;
+    uniform float uPixels, uPearl, uAgate, uFibres, uTransmission, uPolished;
+    uniform int uMineral;
+    uniform float uFlashCount, uLightBias;
+    uniform vec4 uCores[6];
+    const float tau = 6.2831853;
+    const vec3 lumaWeights = vec3(0.2126,0.7152,0.0722);
+    const int smokyTopaz = 10;
+
+    // The noise lattice is shared. Smooth interpolation before sampling keeps the
+    // curls continuous, including at the boundary of the repeating texture.
+    float noise(vec2 p) {
+      vec2 f = fract(p);
+      return texture2D(uNoise, (floor(p) + f*f*(3.0-2.0*f) + 0.5) / 256.0).r;
+    }
+    float fbm(vec2 p) {
+      float sum = 0.0, weight = 0.51613;
+      for (int i = 0; i < 5; i++) {
+        sum += weight * noise(p);
+        p = mat2(1.61, 1.19, -1.19, 1.61) * p + vec2(13.7, 7.3);
+        weight *= 0.5;
+      }
+      return sum;
+    }
+    vec3 palette(float t, float row) {
+      return texture2D(uPalette, vec2(clamp(t, 0.002, 0.998), row)).rgb;
+    }
+    float radiusAt(float angle) {
+      vec2 bytes = texture2D(uProfile, vec2(angle, 0.5)).rg;
+      return dot(bytes, vec2(255.0, 255.0/256.0));
+    }
+    vec4 over(vec4 under, vec3 color, float alpha) {
+      return vec4(color * alpha, alpha) + under * (1.0-alpha);
+    }
+    float ellipse(vec2 p, vec2 axes) {
+      vec2 q = p / axes;
+      return exp(-dot(q, q));
+    }
+    vec4 setting(vec2 p, float aa) {
+      vec2 d = p - uFoot;
+      float halo = max(0.0, 1.0-length((p-vec2(90.0,85.0))/vec2(94.0,89.0)));
+      vec4 base = over(vec4(0.0), uMain, 0.27*smoothstep(0.0,0.51,halo));
+      base = over(base, vec3(0.004), 0.64*ellipse(d-vec2(1.7,5.8),vec2(38.0,5.0)));
+      // Elliptical top, lacquered bevel, and a hairline of brushed gold.
+      vec2 axes = vec2(34.0, 6.1);
+      float top = (length(d/axes)-1.0)*axes.y;
+      float bottom = (length((d-vec2(0.0,3.5))/axes)-1.0)*axes.y;
+      float disk = 1.0-smoothstep(-aa,aa,min(top,bottom));
+      vec3 lacquer = vec3(0.056,0.051,0.05) + vec3(0.12)*ellipse(d+vec2(13.0,2.0),vec2(17.0,3.1));
+      lacquer *= 1.0-0.89*ellipse(d,vec2(22.0,4.8));
+      vec3 bevel = mix(vec3(0.026,0.023,0.025), lacquer, 1.0-smoothstep(-aa,aa,top));
+      float gold = (1.0-smoothstep(0.28,0.55+aa,abs(bottom+1.55))) * smoothstep(-1.3,0.8,top);
+      vec3 metal = mix(vec3(0.40,0.256,0.1), vec3(0.97,0.82,0.53),
+                       0.24+0.76*ellipse(d+vec2(13.0,0.0),vec2(10.0,20.0)));
+      return over(base, mix(bevel,metal,gold), disk);
+    }
+
+    vec3 mineralInterior(vec2 q, vec2 ray, vec2 radial, vec2 warp,
+                         float deep, float middle, float near, float z, float lit, float tilt) {
+      const int opal = 2, lagoon = 3, quartz = 4, amber = 5, sunstone = 6, silk = 7, blackOpal = 8, tropical = 9;
+      if (uMineral == smokyTopaz) {
+        vec3 caramel = palette(1.0,0.25);
+        // Light transmitted through the dome pools above its dark lower edge.
+        vec2 window = radial+0.70*ray-vec2(0.06,-0.13);
+        float pool = ellipse(window,vec2(0.65,0.72));
+        float depth = smoothstep(0.05,0.90,z*z-0.14*radial.y);
+        vec3 color = palette(0.51*depth+0.49*pool,0.25);
+        color *= exp(-vec3(0.02,0.11,0.65)*z);
+        color += caramel*pool*(0.18+0.20*deep);
+        return color;
+      }
+      // A folded cloud has a lit lip and a darker pocket directly behind it.
+      vec2 cut = q + 0.38*ray;
+      float fold = fbm(uSeed.yx + mat2(1.4,2.2,-1.3,0.8)*cut + 2.2*vec2(middle,deep));
+      float lip = exp(-20.0*abs(fold-0.56))*smoothstep(0.22,0.68,near);
+      float pocket = smoothstep(0.32,0.68,deep + 0.44*(near-middle));
+      float density = 0.44*pocket + 0.24*smoothstep(0.32,0.70,fold) + 0.21*z + 0.11*lit;
+      float light = smoothstep(0.21,0.84,density + 0.13*lip + 0.22*(lit-0.52) + uLightBias);
+      // In beryl the lime gathers on cloud crests, leaving a sea-green window.
+      float ramp = uMineral == lagoon ? 0.46*light + 0.48*smoothstep(0.30,0.86,lip)*light : light;
+      float shade = smoothstep(0.14,0.73,0.46*z+0.54*lit);
+      vec3 color = palette(ramp,0.25)*(0.56+0.44*shade);
+      if (uMineral == lagoon) {
+        color = mix(color,vec3(0.50,0.91,0.94),0.54*light*(1.0-lip));
+      } else if (uMineral == blackOpal) {
+        color = palette(ramp,0.25)*(0.86+0.14*shade) + vec3(0.046,0.016,0.039)*(1.0-light);
+      }
+      if (uMineral == quartz) {
+        color = mix(color,vec3(0.94,1.0,0.79),0.51*light*light);
+      }
+      color += (1.0-color)*palette(0.83,0.25)*(0.18*lip + 0.09*light*z);
+
+      // Refracted colour belongs to individual cores. A tilted veil across each
+      // one catches its colour before the small, nearly white focus comes through.
+      vec2 firePoint = radial + 0.48*ray + 0.13*warp + 0.18*vec2(middle-0.5,near-0.5);
+      bool play = uMineral == opal || uMineral == blackOpal || uMineral == tropical;
+      for (int i = 0; i < 5; i++) {
+        vec4 core = uCores[i];
+        if (core.z == 0.0) break;
+        vec2 d = firePoint-core.xy;
+        d.x += 0.55*sin(9.0*core.x)*d.y;
+        d /= core.zw;
+        float focus = exp(-1.45*dot(d,d));
+        vec2 sheet = vec2(d.x+0.55*d.y, d.y-0.65-2.2*(fold-middle)-0.27*sin(1.6*d.x+near));
+        float extent = uMineral == tropical ? 0.095 : (play ? 0.14 : 0.47);
+        if (uMineral == blackOpal && i >= 2) extent *= 1.65;
+        sheet *= vec2(0.69,1.2);
+        float patch = exp(-extent*dot(sheet,sheet));
+        float stop = (mod(float(i),uFlashCount)+0.5)/uFlashCount;
+        vec3 inclusion = palette(stop,0.75);
+        float fire = smoothstep(0.16,0.91,patch)*(0.76+0.21*smoothstep(0.32,0.68,near));
+        if (play) {
+          fire = smoothstep(0.13,0.78,patch*(0.58+0.34*smoothstep(0.32,0.68,near)+0.08*lip));
+        }
+        color += (1.0-color)*palette(0.90,0.25)*0.26*exp(-0.30*dot(d,d));
+        color = mix(color,inclusion,fire);
+        color = mix(color,mix(inclusion,vec3(1.0),0.85),focus);
+      }
+
+      if (uMineral == silk) {
+        float bed = cut.y + 0.34*cut.x + 0.31*(deep-0.5) + 0.08*sin(3.0*cut.x);
+        float band = exp(-11.0*(bed-0.12)*(bed-0.12));
+        float thread = 0.5+0.5*cos(94.0*bed+4.0*middle);
+        float sheen = band*(0.23+0.64*pow(thread,3.0))*(0.48+0.52*lit);
+        color = mix(color,palette(0.5,0.75),sheen);
+      }
+      if (uMineral == quartz || uMineral == amber || uMineral == sunstone) {
+        // Sparse inclusions in one seam: air with a lit meniscus, dark resin
+        // fragments or flat copper platelets, depending on the mineral.
+        vec2 cell = mat2(6.8,2.0,-1.7,6.2)*(q+0.24*ray)+uSeed;
+        vec4 grain = texture2D(uNoise,(floor(cell)+0.5)/256.0);
+        vec2 d = fract(cell)-(0.24+0.52*grain.rg);
+        float seam = smoothstep(0.38,0.62,middle)*smoothstep(0.46,0.74,grain.a);
+        if (uMineral == quartz) {
+          float r = length(d)/(0.065+0.085*grain.b);
+          float ring = exp(-13.0*(r-0.79)*(r-0.79))*seam;
+          vec3 meniscus = mix(vec3(0.91,1.0,0.95),color*0.58,smoothstep(-0.04,0.04,d.y));
+          color = mix(color,meniscus,0.62*ring);
+        } else if (uMineral == amber) {
+          float fleck = ellipse(d,vec2(0.055+0.07*grain.b,0.09))*seam;
+          color = mix(color,vec3(0.20,0.085,0.025),0.85*fleck);
+        } else {
+          d.y += (0.44+0.45*grain.b)*d.x;
+          float plate = ellipse(d,vec2(0.20,0.045+0.03*grain.r))*seam;
+          vec3 copper = mix(vec3(0.68,0.32,0.19),vec3(1.0,0.83,0.58),
+                            0.5+0.5*cos(5.0*tilt+6.0*grain.b+uTurn.x));
+          color = mix(color,copper,0.92*plate);
+        }
+      }
+      return color;
+    }
+
+    void main() {
+      vec2 p = uv*180.0;
+      vec2 v = p-vec2(90.0,85.0);
+      float len = max(length(v),0.001);
+      vec2 dir = v/len;
+      float theta = atan(v.y, v.x + 0.00001)/tau;
+      float radius = radiusAt(theta);
+      float edge = radius-len;
+      float aa = 105.0/uPixels;
+      vec4 base = setting(p,aa);
+      if (edge < -aa) { gl_FragColor = base; return; }
+
+      float slope = (radiusAt(theta+1.0/256.0)-radiusAt(theta-1.0/256.0))*256.0/(2.0*tau);
+      float rho = min(len/radius,1.0);
+      float z = sqrt(max(0.0,1.0-rho*rho));
+      vec2 gradient = (dir-vec2(-dir.y,dir.x)*slope/radius)*(61.0/radius);
+      vec3 n = normalize(vec3(rho*gradient, max(0.005,z)));
+      vec3 light = normalize(vec3(vec2(-0.58,-0.79)+0.15*uTurn,0.85));
+      float lit = max(0.0,dot(n,light));
+      float tilt = dot(n.xy,light.xy);
+
+      vec2 q = v/65.0;
+      vec2 ray = (0.17*n.xy + 0.22*uTurn)*z;
+      vec2 warp = vec2(noise(q*1.6+uSeed), noise(q*1.6+uSeed+19.5))-0.5;
+      // Each cloud bank has its own grain, depth and optical thickness.
+      float deep = fbm(uSeed + 1.75*(q+ray) + 0.95*warp);
+      float middle = fbm(uSeed.yx + vec2(14.7,5.4) + 2.65*(q+0.56*ray) + 1.35*warp);
+      float near = fbm(uSeed + vec2(3.9,27.8) + 3.45*(q+0.16*ray) + vec2(middle,deep));
+      float mist = smoothstep(0.24,0.76,deep);
+      float veil = smoothstep(0.25,0.77,middle);
+      float wisp = smoothstep(0.32,0.78,near);
+      float glow = 0.48*mist + 0.32*veil + 0.20*wisp;
+
+      vec3 color;
+      if (uMineral != 0) {
+        color = mineralInterior(q, ray, dir*rho, warp, deep, middle, near, z, lit, tilt);
+      } else {
+        vec3 body = palette(0.08,0.25);
+        vec3 pigment = palette(0.08+0.83*veil,0.25);
+        float sparkleLight = 1.0;
+        if (uPolished > 0.5) {
+          // Transmitted light crosses the dome beneath the shallower cloud layers.
+          float windowLight = ellipse(q-vec2(0.08,0.10)-0.18*ray,vec2(0.64,0.76));
+          float depth = 0.42*glow + 0.27*windowLight + 0.19*z + 0.12*lit + 0.12*(near-middle);
+          float transmission = smoothstep(0.27,0.80,depth);
+          sparkleLight = smoothstep(0.36,0.70,transmission);
+          pigment = palette(transmission,0.25);
+          color = pigment*(0.82+0.18*lit);
+          color += (1.0-color)*palette(0.95,0.25)*windowLight*(0.08+0.23*veil)*uTransmission;
+        } else if (uPearl > 0.5) {
+          vec3 shadow = body*(0.40/max(max(body.r,body.g),body.b));
+          vec3 nacre = palette(0.08+0.90*smoothstep(0.32,0.76,near),0.75);
+          color = mix(shadow,body,0.70*mist);
+          color = mix(color,pigment,0.64*veil);
+          color = mix(color,nacre,0.80*wisp);
+          vec3 scatter = mix(body,pigment,0.48);
+          color += (1.0-color)*mix(scatter,nacre,0.42)*(0.34*mist + 0.34*veil + 0.26*wisp);
+          color *= 0.87+0.13*lit;
+        } else if (uAgate > 0.5) {
+          // Open, folded bedding. Both the spacing and the bend vary along the cut.
+          vec2 cut = q+0.35*ray;
+          float bed = cut.y + 0.27*cut.x + 0.48*length(vec2(cut.x+0.26,0.17))
+                      + 0.18*sin(3.2*cut.x+1.6*cut.y) + 0.48*(deep-0.5);
+          float phase = 2.18*bed + 0.19*sin(4.2*bed+2.3*cut.x) + 0.24*(middle-0.5);
+          float band = 0.5+0.5*cos(tau*phase);
+          float filament = pow(0.5+0.5*cos(tau*(phase*2.0+0.35*near)),8.0);
+          vec3 bronze = mix(uMain,palette(0.30,0.25),veil);
+          color = mix(bronze*0.64,palette(0.49,0.25),0.70*band);
+          float mineral = smoothstep(0.15,0.90,bed+0.42*middle);
+          color = mix(color,palette(0.70,0.25),mineral*smoothstep(0.24,0.88,band));
+          color += bronze*0.25*mist + palette(0.90,0.25)*(0.15*filament+0.38*pow(lit,5.0));
+        } else {
+          // Broad dark pockets reveal the main pigment through the shallower cloud.
+          float depth = smoothstep(0.27,0.72,0.49*mist+0.25*wisp+0.26*lit);
+          vec3 layer = palette(0.05+0.94*smoothstep(0.21,0.82,middle+0.22*(near-deep)),0.25);
+          pigment = mix(body,layer,smoothstep(0.10,0.40,depth)*smoothstep(0.23,0.54,veil));
+          float pigmentLum = dot(pigment,lumaWeights);
+          vec3 shadow = pigment*(0.15/max(pigmentLum,0.19));
+          color = mix(shadow,pigment*(0.72+0.39*lit),depth);
+          float absorption = 1.0-smoothstep(0.18,0.55,pigmentLum);
+          float scatter = depth*(depth*(0.45+0.55*wisp)+0.40*absorption)*uTransmission;
+          color += (1.0-color)*mix(pigment,vec3(1.0),0.54)*0.84*scatter;
+          color *= 0.58+0.42*uTransmission;
+        }
+
+        // Off-centre fire inclusions share a warped field; the larger, softer
+        // halo picks up the surrounding pigment before the near-white centre.
+        vec2 firePoint = dir*rho + 0.48*ray + 0.13*warp
+                         + vec2(middle-0.5,near-0.5)*0.12;
+        float halo = 0.0, heat = 0.0;
+        for (int i = 0; i < 6; i++) {
+          vec4 core = uCores[i];
+          if (core.z == 0.0) break;
+          vec2 offset = firePoint-core.xy;
+          offset.x += 0.45*sin(9.0*core.x)*offset.y;
+          offset /= core.zw;
+          float d2 = dot(offset,offset);
+          halo += exp(-0.19*d2);
+          heat = max(heat,exp(-1.35*d2));
+        }
+        vec3 inclusion = palette(near,0.75);
+        vec3 fireTint = mix(uPearl+uAgate < 0.5 ? inclusion : pigment,vec3(1.0),0.84);
+        float fireStrength = mix(1.0,0.45,uAgate);
+        vec3 fireHalo = mix(pigment,vec3(1.0),0.48);
+        if (uPolished > 0.5) {
+          fireHalo = palette(0.94,0.25);
+          // Colour play is confined to the small inclusions. Their halos transmit body pigment.
+          color = mix(color,inclusion,0.69*smoothstep(0.14,0.65,heat)*(1.0-0.72*heat));
+          fireTint = mix(fireHalo,vec3(1.0),0.82);
+          sparkleLight = max(sparkleLight,smoothstep(0.2,0.8,heat));
+        } else if (uPearl+uAgate < 0.5) fireHalo = mix(pigment,inclusion,0.55);
+        color += (1.0-color)*fireHalo*
+                 (1.0-exp(-0.72*halo))*fireStrength;
+        color = mix(color,fireTint,heat);
+        if (uFibres > 0.5) {
+          float strand = q.y+0.35*q.x+0.14*sin(3.6*q.x+uSeed.x)+0.20*(deep-0.5);
+          float silk = exp(-1200.0*strand*strand)*veil;
+          color = mix(color,mix(inclusion,pigment,uPolished),0.18*silk);
+        }
+
+        // Small platelet inclusions turn in and out of the light independently.
+        float frequency = mix(1.0,0.75,uPolished);
+        vec2 flakes = (v+4.0*ray)*mat2(0.17,0.06,-0.04,0.22)*frequency+uSeed+1.7*vec2(deep,near);
+        vec4 grain = texture2D(uNoise,(floor(flakes)+0.5)/256.0);
+        vec2 chip = fract(flakes)-(0.17+0.66*grain.rg);
+        chip.y += (grain.b-0.5)*chip.x;
+        float flake = ellipse(chip/frequency,vec2(0.08+0.09*grain.a,0.06+0.05*grain.r))*smoothstep(0.35,0.75,grain.a);
+        float angle = tau*grain.b+3.2*tilt+1.3*uTurn.x;
+        vec3 flash = palette(0.5+0.49*sin(angle),0.75);
+        float gleam = flake*(0.55+0.45*glow)*(0.71+0.29*cos(tau*grain.a+1.8*tilt-1.3*uTurn.y));
+        gleam *= sparkleLight;
+        color = mix(color,flash,gleam*0.78);
+        color += flash*gleam*0.28;
+
+        vec2 cells = (v+2.5*ray)*0.31*frequency+uSeed.yx+1.9*vec2(middle,deep);
+        grain = texture2D(uNoise,(floor(cells)+0.5)/256.0);
+        vec2 pin = fract(cells)-(0.16+0.68*grain.rg);
+        float star = 1.0-smoothstep(0.045,0.23+0.06*aa,length(pin)/frequency);
+        float abundance = smoothstep(0.87-0.65*glow,0.97-0.50*glow,grain.b);
+        float twinkle = 0.60+0.40*cos(tau*grain.a+4.0*dot(uTurn,grain.rg-0.5));
+        color = mix(color,mix(flash,vec3(1.0),0.88),star*abundance*twinkle*sparkleLight);
+      }
+
+      if (uPearl < 0.5) {
+        // Preserve luminance while enriching the pigment, then deepen the shadows.
+        float luma = dot(color,lumaWeights);
+        float lowest = min(color.r,min(color.g,color.b));
+        float gain = min(1.32,luma/max(0.001,luma-lowest));
+        color = (vec3(luma)+(color-vec3(luma))*gain)*(0.87+0.13*smoothstep(0.24,0.66,luma));
+        color = mix(color,vec3(1.0),0.09*smoothstep(0.45,0.80,luma));
+      }
+      if (uMineral == smokyTopaz) {
+        vec3 cream = palette(0.5,0.75);
+        // Four thin sheets roll around the same eddy at different depths.
+        // Their compressed folds catch more light; the free ends taper away.
+        for (int i = 0; i < 4; i++) {
+          float layer = float(i);
+          vec2 pivot = vec2(0.08,-0.24);
+          vec2 eddy = q+(0.87-0.21*layer)*ray-pivot;
+          float curl = (2.85-0.24*layer)*ellipse(eddy,vec2(0.53,0.51));
+          vec2 plume = pivot+mat2(cos(curl),sin(curl),-sin(curl),cos(curl))*eddy;
+          float axis = 0.19*sin(4.2*plume.y+0.61*layer)-0.21*plume.y
+                     + (layer-1.5)*(0.24-0.11*sin(3.5*plume.y))+0.08*(middle-0.5);
+          float across = plume.x-axis;
+          float fold = 0.5+0.5*sin(5.1*plume.y+1.9*layer);
+          float taper = 1.0-smoothstep(0.49,1.08,abs(plume.y+0.065*(layer-1.5)));
+          float width = (0.050+0.080*fold)*(0.38+0.62*taper);
+          float ribbon = (1.0-smoothstep(0.35,1.55,abs(across)/width))*taper;
+          float alpha = mix(0.40,0.60,fold)*ribbon*smoothstep(0.16,0.55,z);
+          vec3 scattered = 6.0*alpha*cream;
+          color = (color*(1.0-alpha)+scattered)/(1.0+scattered);
+
+          if (i == 1 || i == 2) {
+            vec2 streak = vec2(across,plume.y-(i == 1 ? 0.18 : -0.36));
+            color += cream*0.94*ellipse(streak,vec2(0.023,0.047));
+          }
+        }
+      }
+      float interior = smoothstep(0.009,0.094,1.0-rho);
+      float fresnel = pow(1.0-max(n.z,0.0),2.3);
+      vec3 glass = mix(uMain*0.19,mix(uMain,vec3(1.0),0.51),fresnel*(0.32+0.66*abs(tilt)));
+      color = mix(glass,color,interior);
+      vec2 tangent = normalize(vec2(0.84,-0.54));
+      vec2 across = vec2(-tangent.y,tangent.x);
+      vec2 broad = n.xy-vec2(-0.30,-0.49)-0.09*uTurn;
+      float softbox = ellipse(vec2(dot(broad,tangent),dot(broad,across)),vec2(0.42,0.16));
+      vec2 strip = n.xy-vec2(-0.43,-0.69)-0.065*uTurn;
+      float rimLight = ellipse(vec2(dot(strip,tangent),dot(strip,across)),vec2(0.33,0.048));
+      vec2 bounce = n.xy-vec2(0.55,0.59)+0.055*uTurn;
+      float reflected = ellipse(vec2(dot(bounce,tangent),dot(bounce,across)),vec2(0.18,0.045));
+      color += vec3(1.0,0.98,0.95)*(0.59*softbox + 1.45*rimLight + 0.54*reflected);
+      // Compress highlights by peak intensity to keep their hue in the shoulder.
+      float peak = max(color.r,max(color.g,color.b));
+      if (peak > 0.76) color *= (0.76+0.235*(1.0-exp(-(peak-0.76)/0.235)))/peak;
+      float coverage = smoothstep(-aa,aa,edge);
+      float opacity = mix(0.78+0.14*fresnel,1.0,interior);
+      if (uMineral == smokyTopaz) {
+        float reflection = smoothstep(0.0,0.6,softbox+rimLight+reflected);
+        opacity -= (0.06+0.15*rho*rho)*interior*(1.0-reflection);
+      }
+      gl_FragColor = over(base,color,coverage*opacity);
+    }
+  </script>
+  <script>
+    const ingredientColors = {
+      "дыня": "#F5B971",
+      "кофе": "#A8714A",
+      "мята": "#3DDC97",
+      "карамель": "#D08A3A",
+      "манго": "#FFB020",
+      "сливки": "#FFF3DC",
+      "маракуйя": "#C23A86",
+      "клубника": "#FF3B4E",
+      "виноград": "#8A55C9",
+      "ежевика": "#6A3D9A",
+      "малина": "#E0245E",
+      "ром-аромат": "#B8742E",
+      "кокос": "#F3EDE2",
+      "папайя": "#FF8C42",
+      "ваниль": "#F3D9A4",
+      "какао": "#9A6440",
+      "вишня": "#D11E48",
+      "мёд": "#E8A317",
+      "миндаль": "#D9B48F",
+      "орех": "#B07A45",
+      "ананас": "#FFD23F",
+      "корица": "#C0643A",
+      "лайм": "#A4E03A",
+      "тёмный шоколад": "#8A4F33",
+      "смородина": "#7B3FA0",
+      "газировка": "#DFF6FF",
+      "лимон": "#FFF04A",
+      "эвкалипт": "#5FB3A1",
+      "гранат": "#C8102E",
+      "лёд": "#BFEAFF",
+      "роза": "#F06C9B",
+      "бергамот": "#C9D94A",
+      "апельсин": "#FF8A1F",
+      "грейпфрут": "#FF6F61",
+      "кола": "#9B4A26",
+      "гуава": "#FF7F8A",
+      "белый молочный шоколад": "#F5E6CC"
+    };
+
+    // Группа, название микса, имя камня, легенда, ингредиенты, настроения.
+    const mixRows = [
+      ["Премиум", "Дыня · Мята", "Утренний хризопраз", "Поднят на бахче, где туман пахнет мятой.", "дыня, мята", "свежее, фруктовое"],
+      ["Премиум", "Манго · Маракуйя", "Солнечный цитрин", "Тёплый, как первый луч над тропическим берегом.", "манго, маракуйя", "тропическое, фруктовое"],
+      ["Премиум", "Виноград · Малина", "Ягодный аметист", "Сорван вместе с гроздью на южном склоне.", "виноград, малина", "ягодное, фруктовое"],
+      ["Премиум", "Кокос · Ваниль", "Молочный опал", "Мягкий, как ванильный рассвет над лагуной.", "кокос, ваниль", "десертное"],
+      ["Элит", "Дыня · Маракуйя · Мята", "Изумруд оазиса", "Блеснул в тени пальм, где бьёт холодный ключ.", "дыня, маракуйя, мята", "свежее, тропическое"],
+      ["Элит", "Вишня · Миндаль · Ваниль", "Вишнёвая шпинель", "Тёмная и сладкая, как вишня в марципане.", "вишня, миндаль, ваниль", "десертное, ягодное"],
+      ["Элит", "Ананас · Кокос · Лайм", "Лагунный берилл", "Выброшен волной на белый песок атолла.", "ананас, кокос, лайм", "тропическое"],
+      ["Элит", "Смородина · Мята · Лимон", "Северный аметрин", "Половина — ягода, половина — солнце.", "смородина, мята, лимон", "ягодное, цитрусовое, свежее"],
+      ["Royal", "Гранат · Роза · Мята", "Рубин Востока", "Из шкатулки восточной царицы, пахнущей розой.", "гранат, роза, мята", "восток и пряности, свежее"],
+      ["Royal", "Кофе · Карамель · Сливки", "Дымчатый топаз", "Цвета ночного кофе с каплей карамели.", "кофе, карамель, сливки", "десертное"],
+      ["Royal", "Манго · Маракуйя · Мята · Лайм", "Огненный опал", "Вспыхнул в джунглях после грозы.", "манго, маракуйя, мята, лайм", "тропическое, свежее"],
+      ["Royal", "Дыня · Ваниль · Кокос · Миндаль", "Лунный камень", "Светится сливочным светом в полнолуние.", "дыня, ваниль, кокос, миндаль", "десертное, фруктовое"],
+      ["Ягодные истории", "«Летний сад»", "Садовый турмалин", "Розовый с зелёной каймой, как ягода с листком.", "малина, клубника, мята, лайм", "ягодное, свежее"],
+      ["Ягодные истории", "«Ягодный пунш»", "Ежевичный сапфир", "Тёмный, как лесная ягода в сумерках.", "ежевика, смородина, маракуйя", "ягодное"],
+      ["Ягодные истории", "«Клубника в сливках»", "Розовый кварц", "Нежный, как первое летнее свидание.", "клубника, сливки, ваниль", "ягодное, десертное"],
+      ["Тропические", "«Малибу»", "Кокосовый жемчуг", "Подарок прибоя, пахнущий ромом и солнцем.", "кокос, ананас, ром-аромат, лайм", "тропическое"],
+      ["Тропические", "«Экзотика»", "Тропический опал", "Собран в джунглях, где спеют манго.", "манго, папайя, маракуйя, мята", "тропическое, свежее"],
+      ["Тропические", "«Бали»", "Закатный сердолик", "Хранит последний луч заката над океаном.", "дыня, кокос, ваниль, лайм", "тропическое, десертное"],
+      ["Десертные", "«Тирамису»", "Кофейный обсидиан", "Чёрный блеск эспрессо под сливочной пеной.", "кофе, карамель, сливки, какао", "десертное"],
+      ["Десертные", "«Медовик»", "Медовый янтарь", "Капля мёда, застывшая тысячу лет назад.", "мёд, ваниль, орех, корица", "десертное, восток и пряности"],
+      ["Десертные", "«Шоколадный фондан»", "Чёрный опал", "Тёмный шоколад, а в глубине — вишнёвая искра.", "тёмный шоколад, вишня, ваниль", "десертное"],
+      ["Освежающие", "«Ледяной лимонад»", "Лимонный кварц", "Искрится, как лёд в стакане лимонада.", "лимон, лайм, мята, газировка", "свежее, цитрусовое"],
+      ["Освежающие", "«Северный ветер»", "Ледяной аквамарин", "Поднят со дна северного фьорда.", "мята, эвкалипт, лёд, бергамот", "свежее"],
+      ["Освежающие", "«Цитрусовый микс»", "Падпараджа", "Редкий сапфир цвета грейпфрута на рассвете.", "апельсин, грейпфрут, лайм, мята", "цитрусовое, свежее"],
+      ["Рубиновые", "«Гранатовый браслет»", "Звёздный рубин", "Самый любимый камень Алонни.", "гранат, роза, мята, лёд", "восток и пряности, свежее"],
+      ["Рубиновые", "«Рубиновый закат»", "Красный берилл", "Горит, пока солнце опускается в тропики.", "гранат, маракуйя, клубника, ваниль", "ягодное, тропическое"],
+      ["Цитрусовый коктейль", "«Леденцы с колой»", "Карамельный цитрин", "Звенит, как леденец в стакане с колой.", "кола, лимон, апельсин", "цитрусовое"],
+      ["Цитрусовый коктейль", "«Самый сок»", "Солнечный камень", "Спелый, как фрукт, сорванный в полдень.", "апельсин, манго, папайя, гуава", "тропическое, цитрусовое"],
+      ["Цитрусовый коктейль", "«Сочное трио»", "Огненный агат", "Три тропических огня в одном камне.", "маракуйя, манго, апельсин", "тропическое, цитрусовое"],
+      ["Bounty", "«Рафаэлло»", "Белый опал", "Белоснежный, как кокос в белом шоколаде.", "кокос, сливки, белый молочный шоколад", "десертное"]
+    ];
+
+    const tiers = {
+      Премиум: { name: "Камни рассвета", price: "3 600 ₽", strength: 2, description: "Лёгкие · Берли и Вирджиния" },
+      Элит: { name: "Камни полудня", price: "4 200 ₽", strength: 3, description: "Насыщенные · с сигарным табаком" },
+      Royal: { name: "Камни полуночи", price: "4 800 ₽", strength: 4, description: "Самые глубокие · сигарный табак" }
+    };
+
+    const categories = ["Ягодные истории", "Тропические", "Десертные", "Освежающие"];
+    const moods = ["Все", "Свежее", "Фруктовое", "Ягодное", "Тропическое", "Цитрусовое", "Десертное", "Восток и пряности", "Покрепче"];
+    const hitTitle = "«Гранатовый браслет»";
+    const signaturePrice = document.querySelector("#signature .tier-price").textContent;
+    const gardenPrice = document.querySelector("#garden .tier-price").textContent;
+
+    // Coordinates share the engraved chart's 360 × 468 viewBox.
+    const lands = {
+      "Ледяной Север": [
+        ["Северный аметрин", 128, 72], ["Ледяной аквамарин", 173, 87], ["Лимонный кварц", 211, 69]
+      ],
+      "Ягодные сады": [
+        ["Утренний хризопраз", 39, 166], ["Ягодный аметист", 77, 173], ["Садовый турмалин", 116, 167],
+        ["Ежевичный сапфир", 38, 211], ["Розовый кварц", 76, 222], ["Красный берилл", 112, 207]
+      ],
+      "Восточный базар": [
+        ["Изумруд оазиса", 247, 168], ["Рубин Востока", 302, 169], ["Медовый янтарь", 267, 201], ["Звёздный рубин", 320, 203]
+      ],
+      "Долина сладостей": [
+        ["Молочный опал", 30, 304], ["Вишнёвая шпинель", 68, 307], ["Дымчатый топаз", 106, 305],
+        ["Лунный камень", 29, 342], ["Кофейный обсидиан", 67, 345], ["Чёрный опал", 108, 342], ["Белый опал", 84, 376]
+      ],
+      "Солнечный берег": [
+        ["Падпараджа", 155, 381], ["Карамельный цитрин", 208, 382], ["Солнечный камень", 181, 419]
+      ],
+      "Джунгли": [
+        ["Солнечный цитрин", 249, 296], ["Лагунный берилл", 287, 295], ["Огненный опал", 327, 296],
+        ["Кокосовый жемчуг", 249, 333], ["Тропический опал", 289, 334], ["Закатный сердолик", 329, 335], ["Огненный агат", 266, 368]
+      ]
+    };
+    const locations = new Map();
+    for (const [land, pins] of Object.entries(lands)) {
+      for (const [stone, x, y] of pins) locations.set(stone, { land, x, y });
+    }
+
+    const mixes = mixRows.map(([group, name, stoneName, legend, ingredients, tags]) => ({
+      group, name, stoneName, legend, location: locations.get(stoneName),
+      ingredients: ingredients.split(", "),
+      moods: tags.split(", "),
+      tier: tiers[group],
+      isGarden: !tiers[group] && !categories.includes(group)
+    }));
+
+    function randomFromName(name) {
+      let seed = 2166136261;
+      for (const letter of name) {
+        seed = Math.imul(seed ^ letter.codePointAt(0), 16777619);
+      }
+      return () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+    }
+
+    const pearlIngredients = new Set(["кокос", "сливки", "лёд", "ваниль", "газировка", "белый молочный шоколад"]);
+    const pearlFlashColors = ["#F7A8C9", "#9DEDD0", "#9ED6FF", "#FFDA96", "#CDB2FF"];
+    const stoneView = 180;
+
+    function blendColor(from, to, amount) {
+      const a = Number.parseInt(from.slice(1), 16);
+      const b = Number.parseInt(to.slice(1), 16);
+      return "#" + [16, 8, 0].map(shift => {
+        const start = (a >> shift) & 255;
+        const end = (b >> shift) & 255;
+        return Math.round(start + (end - start) * amount).toString(16).padStart(2, "0");
+      }).join("");
+    }
+
+    function stoneOutline(random) {
+      const width = 47 + random() * 25;
+      const height = 62 + random() * 16;
+      const taper = random() * .66 - .33;
+      const tilt = random() * .42 - .21;
+      const vertices = Array.from({ length: 12 }, (_, index) => {
+        const angle = index * Math.PI / 6;
+        const radius = .91 + random() * .18;
+        const y = Math.sin(angle);
+        return [90 + (Math.cos(angle) * (1 + y * taper) + y * tilt) * width * radius,
+          85 + y * height * radius];
+      });
+      const roundPoint = coords => coords.map(value => Number(value.toFixed(1)));
+      const path = new Path2D();
+      const points = [];
+      path.moveTo(...roundPoint(vertices[0]));
+      for (let i = 0; i < vertices.length; i++) {
+        const before = vertices.at(i - 1);
+        const from = vertices[i];
+        const to = vertices[(i + 1) % vertices.length];
+        const after = vertices[(i + 2) % vertices.length];
+        const first = roundPoint(from.map((value, axis) => value + (to[axis] - before[axis]) / 6));
+        const second = roundPoint(to.map((value, axis) => value - (after[axis] - from[axis]) / 6));
+        const start = roundPoint(from);
+        const end = roundPoint(to);
+        path.bezierCurveTo(...first, ...second, ...end);
+        // Both the radial profile and the CSS reflection follow this exact Bézier outline.
+        for (let step = 0; step < 8; step++) {
+          const t = step / 8;
+          const s = 1 - t;
+          points.push(start.map((value, axis) =>
+            value * s ** 3 + 3 * first[axis] * s * s * t +
+            3 * second[axis] * s * t * t + end[axis] * t ** 3
+          ));
+        }
+      }
+      path.closePath();
+      const [footX, footY] = roundPoint([vertices[3][0], vertices[3][1] + 4]);
+      const xs = vertices.map(([x]) => x);
+      const ys = vertices.map(([, y]) => y);
+      const x = Math.min(...xs);
+      const y = Math.min(...ys);
+      const bounds = [x, y, Math.max(...xs) - x, Math.max(...ys) - y];
+      const clip = "polygon(" + points.map(point => point.map(v => (v / stoneView * 100).toFixed(3) + "%").join(" ")).join(",") + ")";
+      return { path, clip, points, bounds, footX, footY };
+    }
+
+    function stoneCanvas(cssSize) {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = cssSize * 2;
+      const ctx = canvas.getContext("2d");
+      const scale = canvas.width / stoneView;
+      ctx.scale(scale, scale);
+      return ctx;
+    }
+
+    function colorStops(gradient, stops) {
+      for (const [offset, color, opacity = 1] of stops) {
+        const alpha = Math.round(opacity * 255).toString(16).padStart(2, "0");
+        gradient.addColorStop(offset, color + alpha);
+      }
+      return gradient;
+    }
+
+    function softEllipse(ctx, x, y, rx, ry, angle, color, opacity) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.scale(rx, ry);
+      ctx.fillStyle = colorStops(ctx.createRadialGradient(0, 0, 0, 0, 0, 1), [
+        [0, color, opacity], [.28, color, opacity * .79], [.59, color, opacity * .25], [1, color, 0]
+      ]);
+      ctx.fillRect(-1, -1, 2, 2);
+      ctx.restore();
+    }
+
+    function fillStoneGradient(ctx, [x, y, width, height], cx, cy, radius, stops) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(width, height);
+      ctx.fillStyle = colorStops(ctx.createRadialGradient(cx, cy, 0, cx, cy, radius), stops);
+      ctx.fillRect(-.1, -.1, 1.2, 1.2);
+      ctx.restore();
+    }
+
+    const amazonColors = ["#B87333", "#E5E4E2", "#FFBF00", "#C46A3C", "#4F8A8B"];
+
+    function paintFlashes(body, scratch, random, colors, amazon, pearl) {
+      const phase = random() * Math.PI * 2;
+      // Cluster small flashes along broad, curved fields at different depths.
+      const fields = Array.from({ length: 9 }, (_, index) => {
+        const x = 36 + index % 3 * 48 + (random() - .5) * 24;
+        const y = 35 + Math.floor(index / 3) * 46 + Math.sin(x / 29 + phase) * 13 + (random() - .5) * 24;
+        return { x, y, angle: -.55 + (random() - .5) * 1.4, color: colors[index % colors.length] };
+      });
+      const passes = [
+        { blur: 5.6, count: 1, width: 51, height: 31, opacity: .73, tint: .04, blend: "screen" },
+        { blur: 2.1, count: 3, width: 24, height: 9, opacity: .82, tint: .12, blend: "screen" },
+        { blur: .7, count: 4, width: 9, height: 3.5, opacity: .74, tint: .4, blend: "lighter" },
+      ];
+
+      for (const pass of passes) {
+        scratch.clearRect(0, 0, stoneView, stoneView);
+        for (const { x, y, angle, color } of fields) {
+          const tint = blendColor(color, "#FFF7CD", pass.tint);
+          for (let i = 0; i < pass.count; i++) {
+            const offset = (random() - .5) * 38;
+            softEllipse(scratch, x + offset, y + offset * Math.sin(angle) + (random() - .5) * 21,
+              pass.width * (.65 + random() * .7), pass.height * (.7 + random() * .7),
+              angle + (random() - .5) * .6, tint, pass.opacity);
+          }
+        }
+        if (amazon && pass === passes[1]) {
+          for (const [index, color] of amazonColors.slice(1).entries()) {
+            const y = 73 + index * 10;
+            scratch.strokeStyle = color;
+            scratch.lineWidth = [5, 2, 7, 8][index];
+            scratch.stroke(new Path2D(`M-12 ${y}C40 ${y + 50} 51 ${y + 18} 86 ${y + 14}S149 ${y - 25} 195 ${y + 9}`));
+          }
+        }
+        body.globalCompositeOperation = pearl ? "source-over" : pass.blend;
+        body.filter = `blur(${pass.blur * body.canvas.width / stoneView}px)`;
+        body.drawImage(scratch.canvas, 0, 0, stoneView, stoneView);
+      }
+      body.filter = "none";
+      body.globalCompositeOperation = "source-over";
+    }
+
+    function fallbackCanvas({ name, ingredients }, pixels) {
+      const random = randomFromName(name);
+      const amazon = !ingredients;
+      const colors = amazon ? amazonColors : ingredients.map(ingredient => ingredientColors[ingredient]);
+      const pearl = !amazon && (pearlIngredients.has(ingredients[0]) || name === "Дыня · Ваниль · Кокос · Миндаль");
+      const main = colors[0];
+      const ground = pearl ? blendColor(main, "#FFF8F0", .62)
+        : name === "«Сочное трио»" ? blendColor(main, colors[1], .72) : main;
+      const light = pearl ? "#FFFCF7" : blendColor(ground, "#FFE5BC", .61);
+      const flashes = pearl ? [...pearlFlashColors, ...colors.slice(1).map(color => blendColor(color, light, .45))]
+        : amazon ? colors : ingredients.flatMap((ingredient, index) => pearlIngredients.has(ingredient)
+          ? [colors[index], "#D7ECFF", "#FDF8FF", "#CEF7E8"]
+          : [colors[index]]);
+      const mid = pearl ? blendColor(ground, "#CCE1FF", .48) : blendColor(ground, "#FFF0C2", .18);
+      const deep = pearl ? "#67658B" : blendColor(main, "#100518", .8);
+      const lower = pearl ? "#FFEEDB" : blendColor(ground, "#FFE6AA", .44);
+      const { path, bounds, footX, footY } = stoneOutline(random);
+      const highlight = 51 + random() * 7;
+      const size = pixels / 2;
+      const body = stoneCanvas(size);
+      const iris = stoneCanvas(size);
+      const gloss = stoneCanvas(size);
+
+      softEllipse(body, 90, 87, 94, 89, 0, main, .66);
+      softEllipse(body, footX, footY, 54, 11, 0, "#020103", .98);
+      body.save();
+      body.clip(path);
+      fillStoneGradient(body, bounds, .42, .39, .72, [
+        [0, light], [.44, mid], [.71, ground], [1, deep]
+      ]);
+      paintFlashes(body, iris, random, flashes, amazon, pearl);
+      fillStoneGradient(body, bounds, .44, .42, .66, [
+        [.2, deep, 0], [.52, deep, .08], [.77, deep, .52], [1, deep, .94]
+      ]);
+      body.globalCompositeOperation = "screen";
+      softEllipse(body, 97, 138, 61, 32, -.21, lower, .79);
+      body.restore();
+
+      iris.clearRect(0, 0, stoneView, stoneView);
+      iris.globalCompositeOperation = "screen";
+      flashes.forEach((color, index) => {
+        const position = index / Math.max(1, flashes.length - 1);
+        softEllipse(iris, 49 + position * 79, 114 - position * 58 + (random() - .5) * 20,
+          35 + random() * 12, 11 + random() * 9, -.59, blendColor(color, "#F5FAFF", .17), .69);
+      });
+
+      gloss.save();
+      gloss.clip(path);
+      softEllipse(gloss, 63, highlight, 36, 17, -.59, "#FFFAF0", .93);
+      softEllipse(gloss, 59, highlight - 2, 16, 5, -.58, "#FFF9EF", .87);
+      gloss.fillStyle = "#FFFDF8";
+      gloss.beginPath();
+      gloss.ellipse(46, highlight + 6, 2, 1.2, -.56, 0, Math.PI * 2);
+      gloss.fill();
+      gloss.restore();
+      gloss.strokeStyle = colorStops(gloss.createLinearGradient(38, 24, 143, 153), [
+        [0, "#FFFEF4", .85], [.28, light, .75], [.54, mid, .16], [.78, lower, .72], [1, deep, .47]
+      ]);
+      gloss.lineWidth = 1.45;
+      gloss.stroke(path);
+
+      body.save();
+      body.clip(path);
+      body.globalAlpha = .5;
+      body.drawImage(iris.canvas, 0, 0, stoneView, stoneView);
+      body.restore();
+      body.drawImage(gloss.canvas, 0, 0, stoneView, stoneView);
+      return body.canvas;
+    }
+
+    const params = new URLSearchParams(location.search);
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const models = new Map();
+    const largeStone = 640;
+    const tileStone = 256;
+    const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i+2), 16));
+
+    // The three body stops are the shadow, the mineral itself and transmitted light.
+    // Finish indices match the optical effects in mineralInterior.
+    const finishes = {graded: 0, cloud: 1, opal: 2, lagoon: 3, quartz: 4, amber: 5, sunstone: 6, silk: 7, blackOpal: 8, tropical: 9, smokyTopaz: 10};
+    const minerals = {
+      "Утренний хризопраз": {body: ["#0F7A4C","#2FBF7A","#A4F2B4"], flash: ["#F5B971"], finish: "cloud"},
+      "Изумруд оазиса": {body: ["#075E3B","#13A86B","#42C896"], flash: ["#F5B971","#C23A86"], finish: "cloud", lightBias: -0.19},
+      "Лагунный берилл": {body: ["#0E6E66","#3CCB9F","#A4E03A"], flash: ["#FFD23F","#F3EDE2"], finish: "lagoon", lightBias: 0.09},
+      "Лимонный кварц": {body: ["#75873D","#F4E64A","#C9E84A"], flash: ["#3DDC97","#DFF6FF"], finish: "quartz"},
+      "Солнечный цитрин": {body: ["#B8620A","#FFB020","#FFEB58"], flash: ["#C23A86"], finish: "cloud", lightBias: 0.11},
+      "Медовый янтарь": {body: ["#8A4A0C","#E8A317","#F5B741"], flash: ["#C0643A"], finish: "amber", lightBias: -0.12},
+      "Карамельный цитрин": {body: ["#4E1E0E","#A8522A","#ED9353"], flash: ["#FFF04A","#FF8A1F"], finish: "cloud"},
+      "Дымчатый топаз": {body: ["#4A2A18","#9A6440","#D08A3A"], flash: ["#FFF3DC"], finish: "smokyTopaz"},
+      "Закатный сердолик": {body: ["#7A170A","#D8401C","#E95535"], flash: ["#F3D9A4","#F5B971"], finish: "cloud"},
+      "Огненный опал": {body: ["#A3140E","#FF4E1A","#FF6B30"], flash: ["#3DDC97","#A4E03A","#C23A86"], finish: "opal"},
+      "Тропический опал": {body: ["#B23A1E","#FF7A45","#FFB29E"], flash: ["#C23A86","#3DDC97","#FFB020"], finish: "tropical", lightBias: 0.045},
+      "Падпараджа": {body: ["#B8423A","#FF7A6B","#FFC1C7"], flash: ["#FF6F61","#A4E03A"], finish: "cloud", lightBias: -0.07},
+      "Солнечный камень": {body: ["#A84716","#FF8A3A","#FFBC71"], flash: ["#FF7F8A"], finish: "sunstone", lightBias: 0.115},
+      "Кофейный обсидиан": {body: ["#321C16","#4A2A1C","#935B3D"], flash: ["#D08A3A"], finish: "silk"},
+      "Чёрный опал": {body: ["#2D1022","#2A1622","#982657"], flash: ["#D11E48","#FFB020","#13A86B","#3961AC"], finish: "blackOpal", lightBias: 0.06},
+      "Огненный агат": {body: ["#701737","#C33278","#FEA6AC"], flash: ["#FFB020","#FF8A1F"], finish: "graded"}
+    };
+    const bodyWeights = [0.51,0.24,0.16,0.09];
+
+    function stoneModel(name, ingredients) {
+      if (models.has(name)) return models.get(name);
+      const rng = randomFromName(name);
+      const outline = stoneOutline(rng);
+      const colors = ingredients ? ingredients.map(i => ingredientColors[i]) : amazonColors;
+      const foot = outline.points.reduce((lowest, p) => p[1] > lowest[1] ? p : lowest);
+      const material = minerals[mixes.find(mix => mix.name === name)?.stoneName];
+      const model = {
+        material, name, ingredients, outline, colors, ink: blendColor(colors[0], "#FFFAEC", .42),
+        pearl: !!ingredients && (pearlIngredients.has(ingredients[0]) || name === "Дыня · Ваниль · Кокос · Миндаль"),
+        foot: [foot[0], foot[1]-.6], seed: [rng()*81, rng()*81], cores: fireCores(name, material),
+        period: 7.5+rng()*3.5, fibres: rng() < .10 && !!ingredients, delay: -rng()*7
+      };
+      models.set(name, model);
+      return model;
+    }
+
+    // Store the cubic silhouette as a radial distance field. Two bytes per
+    // sample keep the normal smooth even on the large cabochons.
+    function radialProfile(points) {
+      const tau = 2*Math.PI;
+      const ring = points.map(([x,y]) => {
+        x -= 90; y -= 85;
+        return { x, y, angle: (Math.atan2(y,x)+tau)%tau };
+      }).sort((a,b) => a.angle-b.angle);
+      const bytes = new Uint8Array(256*4);
+      let j = 0;
+      for (let i = 0; i < 256; i++) {
+        const angle = (i+.5)*tau/256;
+        while (j < ring.length && ring[j].angle < angle) j++;
+        const a = ring[(j+ring.length-1)%ring.length], b = ring[j%ring.length];
+        const radius = (a.x*b.y-a.y*b.x) / (Math.cos(angle)*(b.y-a.y)-Math.sin(angle)*(b.x-a.x));
+        const value = Math.round(radius*256);
+        bytes.set([value >> 8, value & 255, 0, 255],i*4);
+      }
+      return bytes;
+    }
+
+    function fireCores(name, material) {
+      const random = randomFromName(name + "/fire");
+      const roll = random();
+      const count = material && material.finish !== "graded"
+        ? Math.max(material.flash.length, 3 + Math.floor(3*roll))
+        : 3 + Math.floor(4*roll);
+      const rotation = 2*Math.PI*random();
+      const cores = new Float32Array(6*4);
+      for (let i = 0; i < count; i++) {
+        const angle = rotation + i*2.40 + (random()-0.5)*0.75;
+        const r = 0.75*Math.sqrt((i+0.15+0.55*random())/count);
+        cores.set([r*Math.cos(angle), r*Math.sin(angle),
+          0.065+0.075*random(), 0.060+0.055*random()], i*4);
+      }
+      return cores;
+    }
+
+    function jewelPigment(hex) {
+      const channels = rgb(hex).map(value => value/255);
+      const high = Math.max(...channels), low = Math.min(...channels);
+      const chroma = high-low, light = (high+low)/2;
+      const sat = chroma ? chroma/(1-Math.abs(2*light-1)) : 0;
+      if (sat < 0.25 || light > 0.88) return null;
+      // Change HSL lightness and saturation while retaining the ingredient hue.
+      const mid = Math.min(0.46,Math.max(0.31,0.72*light));
+      const spread = (1-Math.abs(2*mid-1))*Math.min(1,Math.max(0.75,1.3*sat));
+      return channels.map(value => 255*(mid+spread*((value-low)/chroma-0.5)));
+    }
+
+    function stonePalette(model) {
+      const colors = model.colors.slice();
+      const cold = model.ingredients?.[0] === "мята" && model.ingredients.includes("лёд");
+      if (cold) colors[0] = blendColor(colors[0],ingredientColors["лёд"],.38);
+      let ground, flash;
+      if (model.material) {
+        ground = model.material.body.map(rgb);
+        flash = model.material.flash.map(rgb);
+      } else if (!model.ingredients) {
+        ground = [colors[0],colors[3],colors[2],colors[4],colors[1]].map(rgb);
+        flash = ground;
+      } else if (model.pearl) {
+        const nacre = pearlIngredients.has(model.ingredients[0]) ? colors : model.ingredients
+          .filter(ingredient => pearlIngredients.has(ingredient))
+          .map(ingredient => ingredientColors[ingredient]);
+        ground = nacre.map(rgb);
+        flash = pearlFlashColors.map(rgb);
+      } else {
+        ground = colors.filter((_,i) => !pearlIngredients.has(model.ingredients[i])).map(jewelPigment).filter(Boolean);
+        if (!ground.length) ground.push(jewelPigment(pearlFlashColors[0]));
+        flash = (cold ? colors.slice(0,3) : colors).map(rgb);
+      }
+      return {ground, flash};
+    }
+
+    function paletteTexture(model) {
+      const pixels = new Uint8Array(256*2*4);
+      const {ground,flash} = stonePalette(model);
+      const polished = !!model.material;
+      for (const [row, ramp] of [ground,flash].entries()) {
+        // The body has a broad first stop. The flash sweeps all stops evenly.
+        const weights = model.ingredients && row === 0 ? bodyWeights.slice(0,ramp.length) : ramp.map(() => 1);
+        const total = weights.reduce((sum,w) => sum+w);
+        let offset = 0;
+        const centers = polished && row === 0 ? [0,0.5,1] :
+          weights.map(w => { offset += w; return (offset-w/2)/total; });
+        for (let x = 0; x < 256; x++) {
+          const t = x/255;
+          const end = centers.findIndex(center => center >= t);
+          const b = end < 0 ? ramp.length-1 : end, a = Math.max(0,b-1);
+          const f = a === b ? 0 : Math.min(1,Math.max(0,(t-centers[a])/(centers[b]-centers[a])));
+          const tMix = !polished && model.ingredients && !model.pearl && row === 0 ? Math.min(1,Math.max(0,(f-0.26)/0.48)) : f;
+          const k = tMix*tMix*(3-2*tMix);
+          const sample = ramp[a].map((v,c) => Math.round(v+(ramp[b][c]-v)*k));
+          pixels.set([...sample,255],(row*256+x)*4);
+        }
+      }
+      return pixels;
+    }
+
+    const opalCanvas = document.createElement("canvas");
+    opalCanvas.className = "stone-layer";
+
+    function createOpalRenderer(canvas) {
+      const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true,
+        antialias: false, depth: false, stencil: false, powerPreference: "low-power" });
+      if (!gl) return null;
+      function shader(type, source) {
+        const result = gl.createShader(type);
+        gl.shaderSource(result,source);
+        gl.compileShader(result);
+        if (!gl.getShaderParameter(result,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(result));
+        return result;
+      }
+      const program = gl.createProgram();
+      gl.attachShader(program,shader(gl.VERTEX_SHADER, `
+        attribute vec2 position;
+        varying highp vec2 uv;
+        void main() {
+          uv = position*vec2(0.5,-0.5)+0.5;
+          gl_Position = vec4(position,0.0,1.0);
+        }`));
+      gl.attachShader(program,shader(gl.FRAGMENT_SHADER,document.getElementById("opal-fragment").textContent));
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+      gl.useProgram(program);
+      const position = gl.getAttribLocation(program,"position");
+      gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(position);
+      gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0);
+      const u = {};
+      for (const name of ["Noise","Profile","Palette","Main","Seed","Foot","Turn","Pixels","Pearl","Agate","Fibres","Transmission","Polished","Mineral","FlashCount","LightBias"])
+        u[name] = gl.getUniformLocation(program,"u"+name);
+      u.Cores = gl.getUniformLocation(program,"uCores[0]");
+      function texture(unit,width,height,data,wrap) {
+        gl.activeTexture(gl.TEXTURE0+unit);
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D,tex);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,wrap);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,wrap);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,width,height,0,gl.RGBA,gl.UNSIGNED_BYTE,data);
+        return tex;
+      }
+      const rng = randomFromName("REGENT opal lattice");
+      const noise = Uint8Array.from({length: 256*256*4}, () => rng()*256);
+      texture(0,256,256,noise,gl.REPEAT);
+      gl.uniform1i(u.Noise,0); gl.uniform1i(u.Profile,1); gl.uniform1i(u.Palette,2);
+      const materials = new Map();
+      canvas.addEventListener("webglcontextlost", useFallback);
+      return function draw(model,pixels,turnX,turnY) {
+        if (gl.isContextLost()) throw new Error("WebGL context lost");
+        if (canvas.width !== pixels || canvas.height !== pixels) canvas.width = canvas.height = pixels;
+        gl.viewport(0,0,pixels,pixels);
+        if (!materials.has(model)) {
+          materials.set(model,[
+            texture(1,256,1,radialProfile(model.outline.points),gl.REPEAT),
+            texture(2,256,2,paletteTexture(model),gl.CLAMP_TO_EDGE)
+          ]);
+        }
+        for (const [i,tex] of materials.get(model).entries()) {
+          gl.activeTexture(gl.TEXTURE1+i);
+          gl.bindTexture(gl.TEXTURE_2D,tex);
+        }
+        gl.uniform3fv(u.Main,rgb(model.colors[0]).map(v => v/255));
+        gl.uniform2fv(u.Seed,model.seed); gl.uniform2fv(u.Foot,model.foot);
+        gl.uniform2f(u.Turn,turnX,turnY); gl.uniform1f(u.Pixels,pixels);
+        gl.uniform1f(u.Pearl,+model.pearl); gl.uniform1f(u.Agate,+!model.ingredients);
+        gl.uniform1f(u.Polished,model.material ? 1 : 0);
+        gl.uniform1i(u.Mineral,model.material ? finishes[model.material.finish] : 0);
+        gl.uniform1f(u.LightBias,model.material?.lightBias || 0);
+        gl.uniform1f(u.FlashCount,model.material?.flash.length || 1);
+        gl.uniform1f(u.Fibres,+model.fibres);
+        gl.uniform4fv(u.Cores,model.cores);
+        gl.uniform1f(u.Transmission,model.ingredients?.includes("какао") ||
+          model.ingredients?.[0] === "тёмный шоколад" ? 0.50 : 1);
+        gl.drawArrays(gl.TRIANGLES,0,3);
+        return canvas;
+      };
+    }
+
+    let drawOpal = null;
+    if (!params.has("nowebgl")) {
+      try { drawOpal = createOpalRenderer(opalCanvas); }
+      catch (error) { console.warn("WebGL опалов недоступен.",error); }
+    }
+    document.documentElement.dataset.stoneRenderer = drawOpal ? "webgl" : "canvas2d";
+    function useFallback() {
+      drawOpal = null;
+      document.documentElement.dataset.stoneRenderer = "canvas2d";
+      syncLive();
+    }
+
+    const snapshots = new Map();
+    const queue = [];
+    let processing = false;
+    let pendingImages = 0;
+    const stoneModels = new WeakMap();
+    const inView = new WeakSet();
+    function priority(job) {
+      let rank = 0;
+      for (const stone of job.targets) {
+        if (!stone.isConnected) continue;
+        if (stone.closest(".sheet[open]")) return 3;
+        const rect = stone.getBoundingClientRect();
+        if (rect.width && rect.top < innerHeight && rect.bottom > 0) {
+          rank = Math.max(rank,stone === coverGem ? 2 : 1);
+        }
+      }
+      return rank;
+    }
+    async function renderNext() {
+      for (const job of queue) job.rank = priority(job);
+      queue.sort((a,b) => b.rank-a.rank);
+      const job = queue.shift();
+      try {
+        let canvas;
+        if (drawOpal) {
+          try { canvas = drawOpal(job.model,job.pixels,0,0); }
+          catch { useFallback(); }
+        }
+        canvas ??= fallbackCanvas(job.model,job.pixels);
+        // toBlob snapshots the current buffer synchronously. Restore the live
+        // view in the same paint cycle while the PNG is being encoded.
+        const encoded = new Promise(resolve => canvas.toBlob(resolve));
+        if (opalCanvas.isConnected) paintLive(performance.now());
+        const blob = await encoded;
+        job.resolve(blob ? URL.createObjectURL(blob) : fallbackCanvas(job.model,job.pixels).toDataURL());
+      } catch (error) {
+        snapshots.delete(job.key);
+        job.reject(error);
+      } finally {
+        job.targets.length = 0;
+        processing = false;
+        scheduleSnapshot();
+      }
+    }
+    function scheduleSnapshot() {
+      if (processing || !queue.length) return;
+      processing = true;
+      if (window.requestIdleCallback) window.requestIdleCallback(renderNext, { timeout: 100 });
+      else requestAnimationFrame(renderNext);
+    }
+    function makeStone(name, ingredients, pixels = tileStone) {
+      const model = stoneModel(name,ingredients);
+      const stone = document.createElement("span");
+      stone.className = "stone";
+      stone.setAttribute("aria-hidden","true");
+      stone.style.setProperty("--stone-period",model.period+"s");
+      stone.style.setProperty("--stone-delay",model.delay+"s");
+      stone.innerHTML = '<span class="stone-gem"><img class="stone-layer" alt=""><span class="stone-iris"><i class="stone-iridescence"></i></span></span>';
+      stone.querySelector(".stone-iris").style.clipPath = model.outline.clip;
+      stoneModels.set(stone,model);
+      const key = name+"/"+pixels;
+      let job = snapshots.get(key);
+      if (!job) {
+        job = { key, model, pixels, targets: [] };
+        job.url = new Promise((resolve, reject) => {
+          job.resolve = resolve;
+          job.reject = reject;
+        });
+        snapshots.set(key,job);
+        queue.push(job);
+      }
+      if (queue.includes(job)) job.targets.push(stone);
+      pendingImages++;
+      delete document.documentElement.dataset.stonesReady;
+      const img = stone.querySelector("img");
+      job.url.then(async url => {
+        img.src = url;
+        await img.decode();
+        stone.classList.add("painted");
+        if (--pendingImages === 0) {
+          if (params.has("gallery")) window.__stoneStats = measureGallery();
+          document.documentElement.dataset.stonesReady = "1";
+        }
+        syncLive();
+      }).catch(error => console.error("Ошибка отрисовки камня",name,error));
+      scheduleSnapshot();
+      return stone;
+    }
+
+    let coverGem = null, liveStone = null, liveFrame = 0, lastFrame = 0, livePixels = 0;
+    let printing = false;
+    function paintLive(now) {
+      lastFrame = now;
+      const angle = now*Math.PI/5000;
+      try {
+        drawOpal(stoneModels.get(liveStone), livePixels, Math.sin(angle), Math.cos(angle)*.72);
+        if (!opalCanvas.isConnected) liveStone.firstElementChild.append(opalCanvas);
+        liveStone.classList.add("live");
+      } catch { useFallback(); }
+    }
+    function animateStone(now) {
+      liveFrame = requestAnimationFrame(animateStone);
+      if (now-lastFrame >= 50) paintLive(now);
+    }
+    function syncLive() {
+      const dialog = document.querySelector(".sheet[open]");
+      const target = dialog ? dialog.querySelector(".stone") : coverGem;
+      const next = drawOpal && !motion.matches && !document.hidden && !printing &&
+        target?.classList.contains("painted") && inView.has(target) ? target : null;
+      if (next === liveStone) return;
+      cancelAnimationFrame(liveFrame);
+      liveStone?.classList.remove("live");
+      opalCanvas.remove();
+      liveStone = next;
+      if (next) {
+        livePixels = Math.min(largeStone,Math.max(128,Math.round(next.clientWidth*2)));
+        liveFrame = requestAnimationFrame(animateStone);
+      }
+    }
+    const stoneObserver = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+      for (const {target,isIntersecting} of entries) {
+        target.classList.toggle("visible",isIntersecting);
+        if (isIntersecting) inView.add(target); else inView.delete(target);
+      }
+      syncLive();
+    }) : null;
+    motion.addEventListener("change",syncLive);
+    document.addEventListener("visibilitychange",syncLive);
+    window.addEventListener("beforeprint",() => { printing = true; syncLive(); });
+    window.addEventListener("afterprint",() => { printing = false; syncLive(); });
+
+    function ingredientsList(ingredients) {
+      return `<span class="ingredients">${ingredients.map(name =>
+        `<span class="ingredient" style="--ingredient-color:${ingredientColors[name]}"><span class="ingredient-dot" aria-hidden="true"></span>${name}</span>`
+      ).join("")}</span>`;
+    }
+
+    function hueDegrees(r, g, b, high = Math.max(r,g,b), low = Math.min(r,g,b)) {
+      const chroma = high-low;
+      if (!chroma) return 0;
+      const sector = high === r ? (g-b)/chroma : high === g ? 2+(b-r)/chroma : 4+(r-g)/chroma;
+      return (60*sector+360)%360;
+    }
+
+    function hueOffset(hue, reference) {
+      return (hue-reference+540)%360-180;
+    }
+
+    function mainStoneHue(model) {
+      const {ground} = stonePalette(model);
+      if (model.material) return hueDegrees(...ground[1]);
+      const first = hueDegrees(...ground[0]);
+      if (model.pearl || !model.ingredients) return first;
+      // The original graded bodies blend related pigments. Opposing hues are accents.
+      let offset = 0, weight = 0;
+      ground.forEach((pigment, i) => {
+        const delta = hueOffset(hueDegrees(...pigment),first);
+        if (Math.abs(delta) < 90) {
+          offset += delta*bodyWeights[i];
+          weight += bodyWeights[i];
+        }
+      });
+      return (first+offset/weight+360)%360;
+    }
+
+    function measureGallery() {
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d", {willReadFrequently: true});
+      const linear = Array.from({length: 256}, (_, byte) => {
+        const s = byte/255;
+        return s <= 0.04045 ? s/12.92 : ((s+0.055)/1.055)**2.4;
+      });
+      const labCurve = t => t > (6/29)**3 ? Math.cbrt(t) : t/(3*(6/29)**2)+4/29;
+      return Array.from(document.querySelectorAll(".stone-gallery figure"), figure => {
+        const stone = figure.querySelector(".stone");
+        const img = stone.querySelector("img");
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        ctx.drawImage(img,0,0);
+        const pixels = ctx.getImageData(0,0,canvas.width,canvas.height).data;
+        // Use the full Bézier silhouette, including glass. The stand and
+        // coloured halo are also visible in the PNG, outside that path.
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.scale(canvas.width/stoneView,canvas.height/stoneView);
+        const model = stoneModels.get(stone);
+        ctx.fill(model.outline.path);
+        const mask = ctx.getImageData(0,0,canvas.width,canvas.height).data;
+        let sum = 0, sumSquares = 0, sumSat = 0, dark = 0, count = 0;
+        const referenceHue = mainStoneHue(model);
+        let saturated = 0, offHue = 0;
+        let hueX = 0, hueY = 0, sumL = 0, sumA = 0, sumB = 0;
+        for (let i = 0; i < pixels.length; i += 4) {
+          if (mask[i+3] < 128) continue;
+          const lum = (0.2126*pixels[i]+0.7152*pixels[i+1]+0.0722*pixels[i+2])/255;
+          const high = Math.max(pixels[i],pixels[i+1],pixels[i+2]);
+          const low = Math.min(pixels[i],pixels[i+1],pixels[i+2]);
+          const sat = high === low ? 0 : (high-low)/Math.min(high+low,510-high-low);
+          sumSat += sat;
+          if (sat > 0.25) {
+            saturated++;
+            const hue = hueDegrees(pixels[i],pixels[i+1],pixels[i+2],high,low);
+            const radians = hue*Math.PI/180;
+            hueX += Math.cos(radians);
+            hueY += Math.sin(radians);
+            if (Math.abs(hueOffset(hue,referenceHue)) > 45) offHue++;
+          }
+          // Convert each sRGB pixel to CIELAB (D65) before averaging.
+          const r = linear[pixels[i]], g = linear[pixels[i+1]], b = linear[pixels[i+2]];
+          const x = labCurve((0.4124564*r+0.3575761*g+0.1804375*b)/0.95047);
+          const y = labCurve(0.2126729*r+0.7151522*g+0.0721750*b);
+          const z = labCurve((0.0193339*r+0.1191920*g+0.9503041*b)/1.08883);
+          sumL += 116*y-16;
+          sumA += 500*(x-y);
+          sumB += 200*(y-z);
+          count++;
+          sum += lum;
+          sumSquares += lum*lum;
+          if (lum < 0.08) dark++;
+        }
+        const meanLum = sum/count;
+        return {name: figure.querySelector("figcaption").textContent, meanLum, meanSat: sumSat/count,
+          lumStd: Math.sqrt(Math.max(0,sumSquares/count-meanLum*meanLum)), darkShare: dark/count,
+          hueSpread: saturated ? offHue/saturated : 0,
+          mainHue: saturated ? (Math.atan2(hueY,hueX)*180/Math.PI+360)%360 : null,
+          meanLab: [sumL/count,sumA/count,sumB/count]};
+      });
+    }
+
+    function initGallery() {
+      const gallery = document.createElement("main");
+      gallery.className = "stone-gallery";
+      gallery.setAttribute("aria-label", "Камни коллекции REGENT");
+      const amazon = { name: "Сердце амазонки", stoneName: "Сердце амазонки" };
+      for (const { name, ingredients, stoneName } of [...mixes, amazon]) {
+        const figure = document.createElement("figure");
+        const caption = document.createElement("figcaption");
+        caption.className = "stone-name";
+        caption.style.setProperty("--stone-ink", stoneModel(name, ingredients).ink);
+        caption.textContent = stoneName;
+        figure.append(makeStone(name, ingredients), caption);
+        gallery.append(figure);
+      }
+      document.querySelector(".site").replaceWith(gallery);
+    }
+
+    function initMenu() {
+      function createCard(mix) {
+        const item = document.createElement("li");
+        item.className = "mix-item";
+        const button = document.createElement("button");
+        button.className = "mix-card";
+        button.type = "button";
+        button.setAttribute("aria-haspopup", "dialog");
+        const ingredients = mix.tier ? "" : `<span class="mix-ingredients">${mix.ingredients.join(", ")}</span>`;
+        const hit = mix.name === hitTitle ? '<span class="hit">★ Хит</span>' : "";
+        const meta = mix.isGarden ? `<span class="mix-meta"><span class="mix-label">${mix.group}</span>${hit}</span>` : "";
+        button.innerHTML = `<span class="stone-name">${mix.stoneName}</span><span class="mix-name">${mix.name}</span>${ingredients}${meta}`;
+        button.style.setProperty("--stone-ink", stoneModel(mix.name, mix.ingredients).ink);
+        button.prepend(makeStone(mix.name, mix.ingredients));
+        button.addEventListener("click", () => openMix(mix, button));
+        item.append(button);
+        mix.element = item;
+        return item;
+      }
+
+      function strengthBars(value) {
+        const bars = Array.from({ length: 5 }, (_, i) => i < value ? '<i class="filled"></i>' : '<i></i>');
+        return `<span class="strength" role="img" aria-label="Крепость ${value} из 5">
+          <span class="strength-label">Крепость</span><span class="bars">${bars.join("")}</span></span>`;
+      }
+
+      function addGroup(container, group, tier) {
+        const section = document.createElement("section");
+        section.className = tier ? "mix-group tier" : "mix-group";
+        section.innerHTML = tier ? `
+          <header class="tier-plaque">
+            <span class="tier-level">${group}</span><h3>${tier.name}</h3>
+            <span class="tier-price">${tier.price}</span>${strengthBars(tier.strength)}
+            <p>${tier.description}</p>
+          </header><ul class="mix-grid"></ul>` : `
+          <header class="group-heading"><h3>${group}</h3></header><ul class="mix-grid"></ul>`;
+        section.querySelector("ul").append(...mixes.filter(mix => mix.group === group).map(createCard));
+        container.append(section);
+      }
+
+      const guestGrid = document.querySelector("#guest-mixes");
+      Object.entries(tiers).forEach(([group, tier]) => addGroup(guestGrid, group, tier));
+      const signatureGrid = document.querySelector("#signature-mixes");
+      categories.forEach(group => addGroup(signatureGrid, group));
+      document.querySelector("#garden-mixes").append(...mixes.filter(mix => mix.isGarden).map(createCard));
+
+      const coverArt = document.querySelector(".hero-art");
+      const coverStones = [
+        ["Дыня · Мята", 24, 86, 10],
+        ["Ягодный аметист", 35, 91, 12],
+        ["Звёздный рубин", 48, 95, 17],
+        ["Солнечный цитрин", 17, 94, 7],
+        ["Ледяной аквамарин", 64, 91, 13],
+        ["Белый опал", 76, 86, 9],
+        ["Медовый янтарь", 81, 95, 7]
+      ];
+      coverStones.forEach(([name, x, y, width]) => {
+        const mix = mixes.find(mix => mix.name === name || mix.stoneName === name);
+        const stone = makeStone(mix.name, mix.ingredients, largeStone);
+        stone.style.setProperty("--stone-x", x + "%");
+        stone.style.setProperty("--stone-y", y + "%");
+        stone.style.setProperty("--stone-width", width + "%");
+        coverArt.append(stone);
+        if (name === "Звёздный рубин") coverGem = stone;
+      });
+      const amazonArt = document.querySelector(".amazon-art");
+      amazonArt.style.setProperty("--stone-ink", stoneModel("Сердце амазонки").ink);
+      amazonArt.querySelector(".medallion").append(makeStone("Сердце амазонки", null, largeStone));
+
+      const chart = document.querySelector(".chart");
+      const heart = chart.querySelector(".heart-pin");
+      for (const mix of mixes) {
+        const pin = document.createElement("button");
+        pin.type = "button";
+        pin.className = "map-pin";
+        pin.title = mix.stoneName;
+        pin.setAttribute("aria-label", `${mix.stoneName} · ${mix.location.land}`);
+        pin.setAttribute("aria-haspopup", "dialog");
+        pin.style.left = (mix.location.x / 360 * 100) + "%";
+        pin.style.top = (mix.location.y / 468 * 100) + "%";
+        pin.append(makeStone(mix.name, mix.ingredients));
+        pin.addEventListener("click", () => openMix(mix, pin));
+        chart.insertBefore(pin, heart);
+      }
+      heart.append(makeStone("Сердце амазонки", null, largeStone));
+      heart.addEventListener("click", () => {
+        if (document.querySelector("#amazon").hidden) filterBy("Все");
+      });
+
+      const sheet = document.querySelector(".sheet");
+      const sheetArt = sheet.querySelector(".sheet-art");
+      const sheetStoneName = sheet.querySelector(".sheet-stone-name");
+      const sheetTitle = sheet.querySelector("#sheet-title");
+      const sheetContent = sheet.querySelector(".sheet-content");
+      const sheetClose = sheet.querySelector(".sheet-close");
+      const grip = sheet.querySelector(".sheet-grip");
+      let opener = null;
+
+      function openMix(mix, button) {
+        opener = button;
+        const stone = makeStone(mix.name, mix.ingredients, largeStone);
+        const preview = button.querySelector(".stone img").currentSrc;
+        if (preview) stone.querySelector("img").src = preview;
+        const price = mix.tier?.price ?? (mix.isGarden ? gardenPrice : signaturePrice);
+        sheetStoneName.style.setProperty("--stone-ink", stoneModel(mix.name, mix.ingredients).ink);
+        sheetStoneName.textContent = mix.stoneName;
+        sheetTitle.textContent = mix.name;
+        sheetArt.replaceChildren(stone);
+        sheetContent.innerHTML = `
+          <p class="sheet-legend">${mix.legend}</p>
+          <p class="sheet-land">Земля: ${mix.location.land}</p>
+          ${ingredientsList(mix.ingredients)}
+          ${mix.tier ? strengthBars(mix.tier.strength) : mix.isGarden ? "" : '<p class="section-note">Крепость подберёт мастер.</p>'}
+          <p class="tier-price sheet-price">${price}</p>`;
+        sheet.showModal();
+        sheet.scrollTop = 0;
+        stoneObserver?.observe(stone);
+        syncLive();
+      }
+
+      sheetClose.addEventListener("click", () => sheet.close());
+      let startedOnBackdrop = false;
+      sheet.addEventListener("pointerdown", event => {
+        startedOnBackdrop = event.target === sheet;
+      });
+      sheet.addEventListener("click", event => {
+        if (startedOnBackdrop && event.target === sheet) sheet.close();
+      });
+      sheet.addEventListener("close", () => {
+        const stone = sheetArt.firstElementChild;
+        if (stone) stoneObserver?.unobserve(stone);
+        sheetArt.replaceChildren();
+        syncLive();
+        opener?.focus({ preventScroll: true });
+        opener = null;
+      });
+
+      let gripStart = null;
+      grip.addEventListener("pointerdown", event => {
+        gripStart = event.clientY;
+        grip.setPointerCapture(event.pointerId);
+      });
+      grip.addEventListener("pointerup", event => {
+        if (gripStart !== null && event.clientY - gripStart >= 55) sheet.close();
+        gripStart = null;
+      });
+      grip.addEventListener("pointercancel", () => { gripStart = null; });
+
+      let swipeStart = null;
+      sheet.addEventListener("touchstart", event => {
+        if (sheet.scrollTop > 0 || event.touches.length !== 1 || event.target.closest(".sheet-grip, .sheet-close")) {
+          swipeStart = null;
+          return;
+        }
+        const touch = event.touches[0];
+        swipeStart = { x: touch.clientX, y: touch.clientY };
+      }, { passive: true });
+      sheet.addEventListener("touchend", event => {
+        const touch = event.changedTouches[0];
+        if (swipeStart && touch && sheet.scrollTop === 0 &&
+            touch.clientY - swipeStart.y >= 65 && Math.abs(touch.clientX - swipeStart.x) < 55) {
+          sheet.close();
+        }
+        swipeStart = null;
+      }, { passive: true });
+      sheet.addEventListener("touchcancel", () => { swipeStart = null; }, { passive: true });
+
+      const filterRail = document.querySelector(".filters");
+      const result = document.querySelector(".result");
+      const sections = [...document.querySelectorAll("main .menu-section")];
+      const groups = [...document.querySelectorAll(".mix-group")];
+      const links = [...document.querySelectorAll(".section-links a")];
+      const filterButtons = moods.map(mood => {
+        const button = document.createElement("button");
+        button.className = "chip";
+        button.type = "button";
+        button.textContent = mood;
+        button.addEventListener("click", () => filterBy(mood, true));
+        return button;
+      });
+      filterRail.append(...filterButtons);
+
+      function filterBy(mood, scroll = false) {
+        filterButtons.forEach(button => button.setAttribute("aria-pressed", String(button.textContent === mood)));
+        let count = 0;
+        for (const mix of mixes) {
+          const match = mood === "Все" || (mood === "Покрепче"
+            ? mix.group === "Royal"
+            : mix.moods.includes(mood.toLowerCase()));
+          mix.element.hidden = !match;
+          if (match) count++;
+        }
+        groups.forEach(group => { group.hidden = !group.querySelector(".mix-item:not([hidden])"); });
+        sections.forEach(section => {
+          section.hidden = section.id === "amazon" ? mood !== "Все" : !section.querySelector(".mix-item:not([hidden])");
+        });
+        links.forEach(link => { link.hidden = document.querySelector(link.hash).hidden; });
+        result.value = `Найдено: ${count}`;
+        if (scroll) {
+          const firstSection = sections.find(section => !section.hidden);
+          firstSection?.scrollIntoView({ block: "start", behavior: motion.matches ? "instant" : "smooth" });
+        }
+      }
+
+      filterBy("Все");
+    }
+
+    if (params.has("gallery")) initGallery();
+    else initMenu();
+    document.querySelectorAll(".stone").forEach(stone => stoneObserver?.observe(stone));
+  </script>
+</body>
+</html>
